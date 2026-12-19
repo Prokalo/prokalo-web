@@ -30,7 +30,7 @@
     x="44"
     y="104"
     text-anchor="start"
-    fill="#FFFFFF"
+    fill="#F3F5F2"
     font-family="MichromaEmbedded, Michroma, sans-serif"
     font-size="92"
     textLength="480.76"
@@ -44,7 +44,7 @@
     instead of closing into a crossbar. Same stroke weight as every other
     letter because it IS that letter's stroke, just opened up.
   -->
-  <polygon fill="#FFFFFF" points="
+  <polygon fill="#F3F5F2" points="
     580.78,35.00
     528.50,104.00
     541.30,104.00
@@ -58,7 +58,7 @@
     x="651.74"
     y="104"
     text-anchor="start"
-    fill="#FFFFFF"
+    fill="#F3F5F2"
     font-family="MichromaEmbedded, Michroma, sans-serif"
     font-size="92"
     textLength="222.26"

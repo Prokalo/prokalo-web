@@ -13,7 +13,7 @@ npm run build
 npm test
 ```
 
-Official logo assets and palette are from Prokalo's branding-assets repository.
+Logo geometry is from Prokalo's branding-assets repository. The locked Obsidian Emerald palette replaces the legacy blue-violet colors: Obsidian #080C0B, Teal #00BFA5, Emerald #36F5A2, Lime #C4FF70, and Ivory #F3F5F2. Amber is reserved for stall/approval warnings.
 
 ## Routes
 

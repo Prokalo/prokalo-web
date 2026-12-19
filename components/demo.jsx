@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {getSnapshot,formatTime,maxRunTime,specs} from '../lib/simulation.mjs';
 
 const labels={Queued:'Queued',Planning:'Planning',Building:'Builder active',Reviewing:'In review',Stalled:'Stalled',Reworking:'Rework',Verifying:'Verifying',Approval:'Needs approval',Approved:'Approved'};
-const tones={Queued:'neutral',Planning:'blue',Building:'blue',Reviewing:'violet',Stalled:'amber',Reworking:'violet',Verifying:'violet',Approval:'amber',Approved:'green'};
+const tones={Queued:'neutral',Planning:'teal',Building:'teal',Reviewing:'lime',Stalled:'amber',Reworking:'lime',Verifying:'lime',Approval:'amber',Approved:'emerald'};
 const scale=[0,12,62,95,100];
 const fmt=n=>n.toLocaleString('en-US');
 
@@ -52,7 +52,7 @@ export default function Demo() {
           <div className="lane-telemetry"><div><span>{fmt(l.tokens)} <small>tokens</small></span><span>{formatTime(l.elapsed)}</span></div>{l.stage==='Approval'&&<button className="approve-button" onClick={()=>approve(l.id)}>Approve ✓</button>}</div>
         </div>)}
       </div></div>
-      <div className="race-legend"><span><i className="legend-blue"/> Execution</span><span><i className="legend-violet"/> Review / rework</span><span><i className="legend-amber"/> Stall / gate</span><span><i className="legend-green"/> Approved</span></div>
+      <div className="race-legend"><span><i className="legend-teal"/> Execution</span><span><i className="legend-lime"/> Review / rework</span><span><i className="legend-amber"/> Stall / gate</span><span><i className="legend-emerald"/> Approved</span></div>
     </section>
     <section className="detail-grid" aria-label="Selected specification detail">
       <article className="detail-panel"><p className="eyebrow">SELECTED SPEC · {lane.id}</p><h2>{lane.title}</h2><span className={'status '+tones[lane.stage]}><i/>{labels[lane.stage]}</span><p className="detail-description">{lane.detail}</p><div className="detail-numbers"><div><span>Progress</span><strong>{lane.progress}%</strong></div><div><span>Tokens</span><strong>{fmt(lane.tokens)}</strong></div><div><span>Elapsed</span><strong>{formatTime(lane.elapsed)}</strong></div></div>{lane.stage==='Approval'&&<button className="button primary" onClick={()=>approve(lane.id)}>Approve simulation evidence</button>}</article>
