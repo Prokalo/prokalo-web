@@ -1,5 +1,6 @@
 import Demo from '../../../components/demo.jsx';
+import './race.css';
 
-export const metadata = {title:'Navora Factory Demo',description:'Interactive synthetic specification telemetry and agent workflow simulation.'};
+export const metadata = {title:'Navora Grand Prix',description:'Grand Prix: parallel specification teams, independent agent race lanes and simulated human approval.'};
 
 export default function DemoPage() { return <Demo/>; }

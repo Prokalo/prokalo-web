@@ -1,45 +1,59 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {getSnapshot,getLane,formatTime,specs,maxRunTime} from '../lib/simulation.mjs';
+import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime} from '../lib/simulation.mjs';
 
-test('starts first lane and queues future lanes',()=>{
+test('each spec starts with the exact eleven queued agent roles',()=>{
+  const expected=['Planner','Researcher','Builder 1','Builder 2','Builder 3','Builder 4','Builder 5','Tester','Reviewer 1','Reviewer 2','Reviewer 3'];
   const s=getSnapshot(0);
-  assert.equal(s.lanes[0].stage,'Planning');
-  assert.equal(s.lanes[1].stage,'Queued');
-  assert.equal(s.tokens,0);
+  assert.equal(s.tokens,0);assert.equal(s.active,0);
+  for(const team of s.teams){
+    assert.deepEqual(team.agents.map(a=>a.role),expected);
+    assert.ok(team.agents.every(a=>a.stage==='Queued'&&a.progress===0));
+  }
 });
-test('the stall stops token consumption and progress',()=>{
-  const spec=specs[1], a=getLane(spec,22),b=getLane(spec,30);
-  assert.equal(a.stage,'Stalled');
-  assert.equal(b.stage,'Stalled');
-  assert.equal(a.tokens,b.tokens);
-  assert.equal(a.progress,b.progress);
-  assert.ok(b.elapsed>a.elapsed);
-});
-test('no lane is approved without a valid human decision',()=>{
-  const s=getSnapshot(maxRunTime);
-  assert.equal(s.waiting,specs.length);
-  assert.equal(s.approved,0);
-  assert.ok(s.lanes.every(l=>l.progress===95));
-  assert.equal(getLane(specs[0],maxRunTime,1).stage,'Approval');
-});
-test('approval fixes lane elapsed time and preserves token usage',()=>{
-  const at=maxRunTime;
-  const a=getSnapshot(at,{'003.3':at});
-  const b=getSnapshot(at+5,{'003.3':at});
-  assert.equal(a.approved,1);assert.equal(a.lanes[0].progress,100);
-  assert.equal(a.lanes[0].tokens,b.lanes[0].tokens);
-  assert.equal(a.lanes[0].elapsed,b.lanes[0].elapsed);
-});
-test('all times have non-decreasing bounded progress and tokens',()=>{
+
+test('builders wait for planning and research; testers and reviewers wait for predecessors',()=>{
   for(const spec of specs){
-    let prev=getLane(spec,0);
-    for(let t=1;t<=maxRunTime;t++){
-      const next=getLane(spec,t);
-      assert.ok(next.progress>=prev.progress&&next.progress<=100);
-      assert.ok(next.tokens>=prev.tokens);
-      prev=next;
+    const [planner,research,...rest]=spec.agents;
+    const builders=rest.slice(0,5),tester=rest[5],reviewers=rest.slice(6);
+    assert.ok(builders.every(a=>a.start>=Math.max(planner.finish,research.finish)));
+    assert.ok(tester.start>=Math.max(...builders.map(a=>a.finish)));
+    assert.ok(reviewers.every(a=>a.start>=tester.finish));
+    assert.equal(getAgent(tester,tester.start-1).stage,'Queued');
+  }
+});
+
+test('parallel teams overlap and a stall stops progress and tokens',()=>{
+  const builder=specs[0].agents.find(a=>a.id==='builder-3');
+  const a=getAgent(builder,builder.start+5),b=getAgent(builder,builder.start+9);
+  assert.equal(a.stage,'Stalled');assert.equal(b.stage,'Stalled');
+  assert.equal(a.tokens,b.tokens);assert.equal(a.progress,b.progress);assert.ok(b.elapsed>a.elapsed);
+  assert.ok(getSnapshot(14).teams.filter(t=>t.active>0).length>1);
+});
+
+test('completion requires all eleven agents and approval is a separate gate',()=>{
+  for(const spec of specs){
+    assert.notEqual(getTeam(spec,spec.readyAt-1,spec.readyAt-1).stage,'Approved');
+    assert.equal(getTeam(spec,spec.readyAt).stage,'Approval');
+    assert.equal(getTeam(spec,spec.readyAt).progress,100);
+    assert.equal(getTeam(spec,spec.readyAt,spec.readyAt-1).stage,'Approval');
+    assert.equal(getTeam(spec,spec.readyAt,spec.readyAt).stage,'Approved');
+  }
+  assert.equal(getSnapshot(maxRunTime).waiting,specs.length);
+  assert.equal(getSnapshot(maxRunTime).approved,0);
+});
+
+test('agent progress and token usage are monotonic and finished telemetry is frozen',()=>{
+  for(const spec of specs)for(const agent of spec.agents){
+    let prior=getAgent(agent,0);
+    for(let t=1;t<=maxRunTime+5;t++){
+      const next=getAgent(agent,t);
+      assert.ok(next.progress>=prior.progress&&next.progress<=100);
+      assert.ok(next.tokens>=prior.tokens);
+      if(prior.stage==='Finished')assert.equal(next.elapsed,prior.elapsed);
+      prior=next;
     }
+    assert.equal(prior.progress,100);
   }
   assert.equal(formatTime(61),'01:01');
 });

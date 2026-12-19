@@ -19,6 +19,6 @@ Logo geometry is from Prokalo's branding-assets repository. The locked Obsidian 
 
 - `/` — Prokalo
 - `/navora` — Navora product overview
-- `/navora/demo` — synthetic factory telemetry
+- `/navora/demo` — Grand Prix simulation
 
-The demo requires no API keys, backend or live repository connection. All run data is illustrative. Run, pause, adjust speed, reset, inspect individual specifications, and approve lanes after their simulated quality gate.
+The demo requires no API keys, backend or live repository connection. All run data is illustrative. The Grand Prix reference is the specification-team view: 11 cars per team (planner, researcher, five builders, tester and three reviewers), an independent horizontal start-to-finish lane for each agent, individual and aggregate progress, and a simulated human merge gate. Four illustrative teams run concurrently; select a team to inspect its lanes and select an agent for telemetry. Start/pause, advance, reset and speed controls never perform a real merge. The Obsidian Emerald palette remains the visual identity.
