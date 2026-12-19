@@ -17,7 +17,7 @@ export default function Navora() {
         <h1>Navora<span className="gradient-text">.</span></h1>
         <h2>The agentic factory.</h2>
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
-        <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span aria-hidden="true">↗</span></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
+        <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>
       <div className="architecture" aria-label="Specification workflow illustration">
         <div className="arch-top"><span className="arch-light"/> SPECIFICATION</div>
@@ -35,7 +35,7 @@ export default function Navora() {
     </section>
     <section className="demo-entry">
       <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry rather than live agent runs.</p></div>
-      <Link className="button primary" href="/navora/demo">Launch demo ↗</Link>
+      <Link className="button primary" href="/navora/demo">Launch demo <span className="out-arrow" aria-hidden="true"/></Link>
     </section>
   </main>
 }
