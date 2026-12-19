@@ -1,0 +1,93 @@
+'use client';
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+import {getSnapshot,formatTime,maxRunTime,specs} from '../lib/simulation.mjs';
+
+const fmt=n=>n.toLocaleString('en-US');
+const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
+function getTone(agent){
+  if(agent.stage==='Stalled')return 'amber';
+  if(agent.stage==='Finished')return 'emerald';
+  if(agent.stage==='Reworking'||agent.stage==='Verifying'||agent.kind==='reviewing')return 'lime';
+  if(agent.kind==='testing')return 'ivory';
+  return 'teal';
+}
+
+function RaceCar({agent}){
+  return <div className={'race-car '+getTone(agent)+(agent.stage==='Queued'?' queued':'')} style={{left:agent.progress+'%',transform:`translateX(-${agent.progress}%)`}} aria-hidden="true">
+    <i className="wheel wheel-rear-top"/><i className="wheel wheel-rear-bottom"/>
+    <i className="wheel wheel-front-top"/><i className="wheel wheel-front-bottom"/>
+    <i className="rear-wing"/><i className="car-body"/><i className="car-cockpit"/><i className="front-wing"/>
+    {agent.stage==='Stalled'&&<i className="car-stall">!</i>}
+  </div>;
+}
+
+export default function Demo(){
+  const [elapsed,setElapsed]=useState(0);
+  const [running,setRunning]=useState(false);
+  const [speed,setSpeed]=useState(1);
+  const [approvals,setApprovals]=useState({});
+  const [selected,setSelected]=useState(specs[0].id);
+  const [selectedAgent,setSelectedAgent]=useState('planner');
+  const {teams,tokens,active,stalled,approved,waiting}=getSnapshot(elapsed,approvals);
+  const team=teams.find(t=>t.id===selected);
+  const agent=team.agents.find(a=>a.id===selectedAgent);
+  const raceComplete=elapsed>=maxRunTime;
+  useEffect(()=>{
+    if(!running||raceComplete)return;
+    const timer=setInterval(()=>setElapsed(t=>Math.min(maxRunTime,t+speed)),1000);
+    return ()=>clearInterval(timer);
+  },[running,speed,raceComplete]);
+  useEffect(()=>{if(raceComplete)setRunning(false)},[raceComplete]);
+  function advance(){setElapsed(t=>Math.min(maxRunTime,t+4))}
+  function reset(){setElapsed(0);setRunning(false);setApprovals({});setSelected(specs[0].id);setSelectedAgent('planner')}
+  function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
+  return <main className="grand-prix">
+    <div className="gp-heading">
+      <div><Link href="/navora" className="gp-kicker">NAVORA / AGENTIC FACTORY</Link><h1>Grand Prix<span>.</span></h1><p>Specification teams · Parallel execution</p></div>
+      <div className="gp-controls">
+        <label className="gp-speed">Speed <select aria-label="Simulation speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></label>
+        <button className="button primary gp-start" onClick={()=>setRunning(v=>!v)} disabled={raceComplete}>{running?'Pause race':elapsed?'Resume race':'Start race'}</button>
+        <button className="button secondary" onClick={advance} disabled={running||raceComplete}>Advance</button>
+        <button className="button secondary" onClick={reset}>Reset</button>
+      </div>
+    </div>
+    <div className="gp-dashboard" aria-label="Race telemetry">
+      <div className="gp-stat"><span>Elapsed</span><strong>{formatTime(elapsed)}</strong></div>
+      <div className="gp-stat"><span>Simulated tokens</span><strong>{fmt(tokens)}</strong></div>
+      <div className="gp-stat"><span>Active agents</span><strong>{active}<small> / {specs.reduce((n,s)=>n+s.agents.length,0)}</small></strong></div>
+      <div className="gp-stat"><span>Stalled</span><strong className={stalled?'gp-warning':''}>{stalled}</strong></div>
+      <div className="gp-stat"><span>Teams approved</span><strong>{approved}<small> / {teams.length}</small></strong></div>
+      <div className="gp-race-state"><i className={running?'live':raceComplete?'finished':''}/>{approved===teams.length?'Complete':raceComplete?'Awaiting approval':running?'Race running':elapsed?'Paused':'Ready'}</div>
+    </div>
+
+    <section className="gp-team-selector" aria-label="Parallel specification teams">
+      {teams.map(t=><button key={t.id} className={'gp-team-tab'+(selected===t.id?' selected':'')} aria-pressed={selected===t.id} onClick={()=>setSelected(t.id)}>
+        <div><strong>SPEC-{t.id}</strong><span>{teamLabels[t.stage]}</span></div><b>{t.progress}%</b>
+        <div className="gp-tab-progress" aria-hidden="true"><i style={{width:t.progress+'%'}}/></div>
+      </button>)}
+    </section>
+
+    <section className="gp-team" aria-label={'Specification '+team.id+' execution team'}>
+      <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
+      <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
+      <div className="gp-track-header"><span/><div><span>START</span><span>FINISH <i className="gp-flag"/></span></div><span>PROGRESS</span></div>
+      <div className="gp-lanes">
+        {team.agents.map(a=><div key={a.id} className={'gp-lane'+(selectedAgent===a.id?' inspected':'')}>
+          <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
+          <div className={'gp-track '+getTone(a)} role="progressbar" aria-label={a.role+' progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress}>
+            <div className="gp-road"/><div className="gp-car-course"><RaceCar agent={a}/></div><div className="gp-finish" aria-hidden="true"/>
+          </div>
+          <div className="gp-agent-progress"><strong>{a.progress}%</strong><span>{fmt(a.tokens)} t · {formatTime(a.elapsed)}</span></div>
+        </div>)}
+      </div>
+      <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?'All 11 agents finished. Awaiting human approval.':'Merge is locked until all 11 agents finish.'}</span></div>
+    </section>
+
+    <section className="gp-detail" aria-label="Selected agent telemetry">
+      <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p><div className="gp-agent-stats"><div><span>Progress</span><strong>{agent.progress}%</strong></div><div><span>Tokens</span><strong>{fmt(agent.tokens)}</strong></div><div><span>Elapsed</span><strong>{formatTime(agent.elapsed)}</strong></div></div></article>
+      <article><p className="eyebrow">AGENT HANDOFFS</p><h2>Event log</h2>{agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race or advance the simulation.</p>}</article>
+    </section>
+    <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
+  </main>;
+}
