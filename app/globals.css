@@ -14,3 +14,10 @@
 .orbit-one{animation:orbit-spin 46s linear infinite}
 .orbit-three{animation:orbit-spin 78s linear infinite reverse}
 .hero-mark{animation:mark-pulse 6s ease-in-out infinite}
+
+/* Energetic hero: points travel their orbits, light sweeps the mark */
+.orbit-two{animation:orbit-spin 30s linear infinite reverse}
+.orbit-point{top:-4px!important;left:50%!important;right:auto!important;bottom:auto!important;margin-left:-4px}
+.hero-mark{position:relative}
+.hero-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;-webkit-mask:url(/prokalo-mark.svg) center/contain no-repeat;mask:url(/prokalo-mark.svg) center/contain no-repeat;animation:mark-sweep 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes mark-sweep{0%,55%{background-position:120% 0}90%,100%{background-position:-120% 0}}
