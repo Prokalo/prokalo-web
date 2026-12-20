@@ -46,10 +46,10 @@ export default function FactoryDiagram(){
     {node(130,492,260,52,'MERGE','Integrate and deliver')}
 
     <circle className="fd-task-halo" r="11">
-      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V278 V340 H132 H412 H132 H412 H260 V438 V518"/>
+      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V278 H132 V340 H279 H412 H132 H412 H260 V438 V518"/>
     </circle>
     <circle className="fd-task" r="5.5">
-      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V278 V340 H132 H412 H132 H412 H260 V438 V518"/>
+      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V278 H132 V340 H279 H412 H132 H412 H260 V438 V518"/>
     </circle>
   </svg>;
 }
