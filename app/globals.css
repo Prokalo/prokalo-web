@@ -46,3 +46,12 @@
 [data-theme="light"] .architecture{background:radial-gradient(ellipse at 50% 50%,#00BFA51A,transparent 75%),var(--surface)}
 .theme-toggle{background:transparent;border:1px solid var(--line);border-radius:7px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:var(--ivory)}
 .theme-toggle:hover{border-color:var(--teal)}
+
+/* Reduced motion: keep the slow orbit spin (ambient, 23-72s), drop sweep/pulse/transitions */
+@media(prefers-reduced-motion:reduce){
+  .orbit-one{animation:orbit-spin 36s linear infinite!important}
+  .orbit-two{animation:orbit-spin 23s linear infinite reverse!important}
+  .orbit-three{animation:orbit-spin 60s linear infinite reverse!important}
+  .orbit-four{animation:orbit-spin 48s linear infinite!important}
+  .orbit-five{animation:orbit-spin 72s linear infinite reverse!important}
+}
