@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import './globals.css';
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 export const metadata = {
   metadataBase: new URL('https://prokalo.ai'),
@@ -22,7 +25,7 @@ export const metadata = {
 };
 
 export default function RootLayout({children}) {
-  return <html lang="en"><body>
+  return <html lang="en"><body className={inter.className}>
     <header className="site-header"><div className="shell nav">
       <Link href="/" className="brand" aria-label="Prokalo home">
         <Image src="/prokalo-mark.svg" width={36} height={30} alt="" priority />

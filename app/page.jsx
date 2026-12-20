@@ -8,6 +8,7 @@ export default function Home() {
         <div className="eyebrow">PROKALO / APPLIED AI</div>
         <h1>Intelligence<br/><span className="gradient-text">orchestrated.</span></h1>
         <p className="lead">We build AI systems that work together. From a single specification to coordinated execution, with human oversight at every critical step.</p>
+        <p className="hero-proof">Applied AI for insurance and operations teams — built by Elias Arellano, AI engineer.</p>
         <div className="actions"><Link href="/navora" className="button primary">Explore Navora <span className="out-arrow" aria-hidden="true"/></Link><a className="button secondary" href="https://github.com/Prokalo">View GitHub</a></div>
       </div>
       <div className="hero-art" aria-hidden="true">
