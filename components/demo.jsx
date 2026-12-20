@@ -77,11 +77,10 @@ export default function Demo(){
       <p className="eyebrow">HUMAN CHECKPOINT · SPEC-0.6 / BUILDER 3</p>
       <h2>Agent needs your input</h2>
       <p>Builder 3 hit a concurrency conflict: two specs write to the same ledger. It proposes serializing writes behind a lock, which is safer but ~15% slower. Approve the approach, deny it and send it back to rework, or give your own guidance.</p>
-      <div className="gp-checkpoint-actions">
-        <button className="button primary" onClick={()=>resolveCheckpoint('Approved')}>Approve approach</button>
-        <button className="button secondary" onClick={()=>resolveCheckpoint('Denied')}>Deny — rework</button>
-        <input aria-label="Your guidance for the agent" placeholder="Or type guidance for the agent…" value={guidance} onChange={e=>setGuidance(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&guidance.trim())resolveCheckpoint('Guidance')}}/>
-        <button className="button secondary" disabled={!guidance.trim()} onClick={()=>resolveCheckpoint('Guidance')}>Send guidance</button>
+      <div className="gp-checkpoint-options">
+        <div className="gp-checkpoint-option"><strong>1 · Approve</strong><span>Builder 3 proceeds with the lock.</span><button className="button primary" onClick={()=>resolveCheckpoint('Approved')}>Approve approach</button></div>
+        <div className="gp-checkpoint-option"><strong>2 · Deny</strong><span>Send it back to rework the approach.</span><button className="button secondary" onClick={()=>resolveCheckpoint('Denied')}>Deny — rework</button></div>
+        <div className="gp-checkpoint-option"><strong>3 · Your input</strong><span>Type guidance; it is added to the log.</span><input aria-label="Your guidance for the agent" placeholder="Type guidance for the agent…" value={guidance} onChange={e=>setGuidance(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&guidance.trim())resolveCheckpoint('Guidance')}}/><button className="button secondary" disabled={!guidance.trim()} onClick={()=>resolveCheckpoint('Guidance')}>Send guidance</button></div>
       </div>
       <span className="gp-checkpoint-note">Simulation paused — in Navora, only this spec waits; the other teams keep building.</span>
     </section>}
