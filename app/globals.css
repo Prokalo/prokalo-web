@@ -83,3 +83,9 @@
 .fd-node-danger rect{fill:#FDECEC;stroke:#E05252}
 .fd-node-danger .fd-title{fill:#B3261E}
 [data-theme="dark"] .fd-node-danger rect,[data-theme=""] .fd-node-danger rect{fill:#3A1518}
+
+.fd-task{fill:var(--emerald);stroke:var(--surface);stroke-width:1.5}
+.fd-task-halo{fill:var(--emerald);opacity:.18}
+.fd-links path{stroke-dasharray:5 7;animation:fd-flow 1.6s linear infinite}
+@keyframes fd-flow{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.fd-links path{animation:fd-flow 1.6s linear infinite!important}}
