@@ -61,5 +61,5 @@
 .orbit-one{width:250px}.orbit-two{width:305px}.orbit-three{width:355px}.orbit-four{width:415px}.orbit-five{width:470px}
 @media(max-width:800px){.hero-art{height:360px}.orbit-one{width:180px}.orbit-two{width:220px}.orbit-three{width:255px}.orbit-four{width:300px}.orbit-five{width:340px}}
 
-.hero-mark{width:215px}
-@media(max-width:800px){.hero-mark{width:150px}}
+.hero-mark{width:175px}
+@media(max-width:800px){.hero-mark{width:125px}}
