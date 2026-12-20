@@ -29,10 +29,14 @@ export default function Demo(){
   const [approvals,setApprovals]=useState({});
   const [selected,setSelected]=useState(specs[0].id);
   const [selectedAgent,setSelectedAgent]=useState('planner');
+  const [checkpoint,setCheckpoint]=useState(null); // null | 'pending' | {decision,note}
+  const [guidance,setGuidance]=useState('');
+  const checkpointDue=elapsed>=30&&checkpoint===null;
   const {teams,tokens,active,stalled,approved,waiting}=getSnapshot(elapsed,approvals);
   const team=teams.find(t=>t.id===selected);
   const agent=team.agents.find(a=>a.id===selectedAgent);
   const raceComplete=elapsed>=maxRunTime;
+  useEffect(()=>{if(checkpointDue){setCheckpoint('pending');setRunning(false);setSelected('0.6');setSelectedAgent('builder-3')}},[checkpointDue]);
   useEffect(()=>{
     if(!running||raceComplete)return;
     const timer=setInterval(()=>setElapsed(t=>Math.min(maxRunTime,t+speed)),1000);
@@ -40,7 +44,8 @@ export default function Demo(){
   },[running,speed,raceComplete]);
   useEffect(()=>{if(raceComplete)setRunning(false)},[raceComplete]);
   function advance(){setElapsed(t=>Math.min(maxRunTime,t+4))}
-  function reset(){setElapsed(0);setRunning(false);setApprovals({});setSelected(specs[0].id);setSelectedAgent('planner')}
+  function reset(){setElapsed(0);setRunning(false);setApprovals({});setSelected(specs[0].id);setSelectedAgent('planner');setCheckpoint(null);setGuidance('')}
+  function resolveCheckpoint(decision){setCheckpoint({decision,note:guidance.trim()});setGuidance('');if(decision==='Denied')setElapsed(t=>Math.max(0,t-8));setRunning(true)}
   function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
   return <main className="grand-prix">
     <div className="gp-heading">
@@ -68,6 +73,19 @@ export default function Demo(){
       </button>)}
     </section>
 
+    {checkpoint==='pending'&&<section className="gp-checkpoint" role="alertdialog" aria-label="Agent needs your input">
+      <p className="eyebrow">HUMAN CHECKPOINT · SPEC-0.6 / BUILDER 3</p>
+      <h2>Agent needs your input</h2>
+      <p>Builder 3 hit a concurrency conflict: two specs write to the same ledger. It proposes serializing writes behind a lock, which is safer but ~15% slower. Approve the approach, deny it and send it back to rework, or give your own guidance.</p>
+      <div className="gp-checkpoint-options">
+        <div className="gp-checkpoint-option"><strong>1 · Approve</strong><span>Builder 3 proceeds with the lock.</span><button className="button primary" onClick={()=>resolveCheckpoint('Approved')}>Approve approach</button></div>
+        <div className="gp-checkpoint-option"><strong>2 · Deny</strong><span>Send it back to rework the approach.</span><button className="button secondary" onClick={()=>resolveCheckpoint('Denied')}>Deny — rework</button></div>
+        <div className="gp-checkpoint-option"><strong>3 · Your input</strong><span>Type guidance; it is added to the log.</span><input aria-label="Your guidance for the agent" placeholder="Type guidance for the agent…" value={guidance} onChange={e=>setGuidance(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&guidance.trim())resolveCheckpoint('Guidance')}}/><button className="button secondary" disabled={!guidance.trim()} onClick={()=>resolveCheckpoint('Guidance')}>Send guidance</button></div>
+      </div>
+      <span className="gp-checkpoint-note">Simulation paused — in Navora, only this spec waits; the other teams keep building.</span>
+    </section>}
+    {checkpoint&&checkpoint!=='pending'&&<p className="gp-checkpoint-done">Checkpoint resolved: <strong>{checkpoint.decision}</strong>{checkpoint.note?` — “${checkpoint.note}”`:''}. {checkpoint.decision==='Denied'?'Builder 3 sent back to rework — watch its progress drop and recover.':'Builder 3 resumed with your decision recorded in the ledger.'}</p>}
+
     <section className="gp-team" aria-label={'Specification '+team.id+' execution team'}>
       <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
@@ -81,7 +99,7 @@ export default function Demo(){
           <div className="gp-agent-progress"><strong>{a.progress}%</strong><span>{fmt(a.tokens)} t · {formatTime(a.elapsed)}</span></div>
         </div>)}
       </div>
-      <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?'All 11 agents finished. Awaiting human approval.':'Merge is locked until all 11 agents finish.'}</span></div>
+      <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?`All ${team.agents.length} agents finished. Awaiting human approval.`:`Merge is locked until all ${team.agents.length} agents finish.`}</span></div>
     </section>
 
     <section className="gp-detail" aria-label="Selected agent telemetry">
