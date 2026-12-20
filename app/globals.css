@@ -89,3 +89,8 @@
 .fd-links path{stroke-dasharray:5 7;animation:fd-flow 1.6s linear infinite}
 @keyframes fd-flow{to{stroke-dashoffset:-12}}
 @media(prefers-reduced-motion:reduce){.fd-links path{animation:fd-flow 1.6s linear infinite!important}}
+
+/* Diagram blends into the page, no card */
+.architecture{background:none;border:none;padding:0}
+.fd-link-dashed{stroke-dasharray:4 6}
+.fd-link-escalate{stroke:#E05252}
