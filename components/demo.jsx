@@ -81,7 +81,7 @@ export default function Demo(){
           <div className="gp-agent-progress"><strong>{a.progress}%</strong><span>{fmt(a.tokens)} t · {formatTime(a.elapsed)}</span></div>
         </div>)}
       </div>
-      <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?'All 11 agents finished. Awaiting human approval.':'Merge is locked until all 11 agents finish.'}</span></div>
+      <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?`All ${team.agents.length} agents finished. Awaiting human approval.`:`Merge is locked until all ${team.agents.length} agents finish.`}</span></div>
     </section>
 
     <section className="gp-detail" aria-label="Selected agent telemetry">
