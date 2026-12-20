@@ -26,7 +26,8 @@ export const metadata = {
 };
 
 export default function RootLayout({children}) {
-  return <html lang="en"><body className={inter.className}>
+  return <html lang="en" suppressHydrationWarning><body className={inter.className}>
+    <script dangerouslySetInnerHTML={{__html:`try{var t=localStorage.getItem('prokalo-theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`}}/>
     <header className="site-header"><div className="shell nav">
       <Link href="/" className="brand" aria-label="Prokalo home">
         <Image src="/prokalo-mark.svg" width={36} height={30} alt="" priority />

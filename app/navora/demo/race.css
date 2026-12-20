@@ -146,3 +146,12 @@
   .gp-detail{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.gp-car-course .race-car,.gp-team-progress i,.gp-tab-progress i{transition:none}}
+
+/* Light theme demo */
+[data-theme="light"] .grand-prix{--race-road:#E3ECE6;--race-outline:#C4D2C9;--race-muted:#52635B;--race-amber:#9A6A00}
+[data-theme="light"] .gp-team-tab.selected{background:#E2F3EA}
+[data-theme="light"] .gp-track{border-bottom-color:#A9BDB1}
+[data-theme="light"] .gp-flag,[data-theme="light"] .gp-finish{background-color:#FFFFFF;background-image:conic-gradient(#33413A 25%,#FFFFFF 0 50%,#33413A 0 75%,#FFFFFF 0)}
+[data-theme="light"] .gp-agent-label span.teal{color:#00856E}
+[data-theme="light"] .car-cockpit{background:#DCE8E0}
+[data-theme="light"] .gp-track.amber{border-color:#C9A44E}
