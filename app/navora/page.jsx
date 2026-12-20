@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const metadata = {title:'Navora — Agentic Factory',description:'Explore specification-driven AI software delivery with Navora.'};
+export const metadata = {title:'Navora — Software Factory',description:'Explore specification-driven AI software delivery with Navora.'};
 
 const stages = [
   {role:'Orchestrator', action:'Plan & dispatch',desc:'Turn a specification into bounded work and coordinate dependencies.'},
@@ -15,7 +15,7 @@ export default function Navora() {
       <div>
         <p className="eyebrow">A PROKALO PROJECT</p>
         <h1>Navora<span className="gradient-text">.</span></h1>
-        <h2>The agentic factory.</h2>
+        <h2>The software factory.</h2>
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
         <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>

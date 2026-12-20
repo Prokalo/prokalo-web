@@ -1,6 +1,6 @@
 # Prokalo Web
 
-Next.js App Router website for Prokalo and its Navora agentic factory.
+Next.js App Router website for Prokalo and its Navora software factory.
 
 ## Development
 

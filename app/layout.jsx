@@ -9,11 +9,11 @@ const inter = Inter({ subsets: ['latin'], display: 'swap' });
 export const metadata = {
   metadataBase: new URL('https://prokalo.ai'),
   title: { default: 'Prokalo — Intelligence orchestrated.', template: '%s | Prokalo' },
-  description: 'Prokalo builds orchestrated AI systems. Explore Navora, our agentic factory.',
+  description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
   icons: { icon: '/prokalo-mark.svg' },
   openGraph: {
     title: 'Prokalo — Intelligence orchestrated.',
-    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our agentic factory.',
+    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
     url: 'https://prokalo.ai',
     siteName: 'Prokalo',
     type: 'website',
@@ -21,7 +21,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Prokalo — Intelligence orchestrated.',
-    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our agentic factory.',
+    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
   },
 };
 

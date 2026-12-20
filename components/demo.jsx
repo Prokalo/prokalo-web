@@ -44,7 +44,7 @@ export default function Demo(){
   function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
   return <main className="grand-prix">
     <div className="gp-heading">
-      <div><Link href="/navora" className="gp-kicker">NAVORA / AGENTIC FACTORY</Link><h1>Now Building<span>.</span></h1><p>Specification teams · Parallel execution</p></div>
+      <div><Link href="/navora" className="gp-kicker">NAVORA / SOFTWARE FACTORY</Link><h1>Now Building<span>.</span></h1><p>Specification teams · Parallel execution</p></div>
       <div className="gp-controls">
         <label className="gp-speed">Speed <select aria-label="Simulation speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></label>
         <button className="button primary gp-start" onClick={()=>setRunning(v=>!v)} disabled={raceComplete}>{running?'Pause race':elapsed?'Resume race':'Start race'}</button>
