@@ -21,7 +21,7 @@ export default function Home() {
       </div>
     </section>
     <section className="product-entry">
-      <div><p className="eyebrow">THE AGENTIC FACTORY</p><h2>Navora</h2><p>Specification-driven software delivery, orchestrated through builders, reviewers, and quality gates.</p></div>
+      <div><p className="eyebrow">THE SOFTWARE FACTORY</p><h2>Navora</h2><p>Specification-driven software delivery, orchestrated through builders, reviewers, and quality gates.</p></div>
       <Link className="text-link" href="/navora">Discover the factory <span className="out-arrow" aria-hidden="true"/></Link>
     </section>
     <div className="principles"><div><h3>Orchestration</h3><p>Coordinate work across specialized roles.</p></div><div><h3>Verification</h3><p>Review evidence before advancing a specification.</p></div><div><h3>Visibility</h3><p>Understand progress, constraints, and decisions.</p></div></div>
