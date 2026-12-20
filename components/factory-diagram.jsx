@@ -51,5 +51,13 @@ export default function FactoryDiagram(){
 
     {node(540,278,112,60,'Retries','exhausted (≥ 2)','fd-node-danger')}
     {node(540,366,112,64,'ESCALATE','Notify human, pause','fd-node-danger')}
+
+    {/* a task traveling the factory: route -> L2 -> build/review/test -> one retry -> approval -> merge */}
+    <circle className="fd-task-halo" r="11">
+      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V260 H131 V332 H282 V420 H450 V378 H130 V332 H282 V420 H260 V454 V542"/>
+    </circle>
+    <circle className="fd-task" r="5.5">
+      <animateMotion dur="16s" repeatCount="indefinite" path="M260 38 V114 V206 V260 H131 V332 H282 V420 H450 V378 H130 V332 H282 V420 H260 V454 V542"/>
+    </circle>
   </svg>;
 }
