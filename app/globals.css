@@ -100,3 +100,6 @@
 .fd-loop rect{fill:transparent}
 .fd-pill rect{fill:transparent}
 .fd-node-danger rect{fill:transparent}
+
+[data-theme="light"] .architecture,[data-theme="light"] .factory-diagram{background:transparent!important}
+[data-theme="light"] .fd-node rect,[data-theme="light"] .fd-loop rect,[data-theme="light"] .fd-pill rect{fill:var(--bg)!important}
