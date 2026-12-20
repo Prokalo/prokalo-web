@@ -66,3 +66,40 @@
 
 /* Workflow role labels: readable in both themes */
 .workflow-step .role{color:var(--teal);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+
+/* Living factory diagram */
+.factory-diagram{width:100%;height:auto;display:block}
+.fd-node rect{fill:var(--surface-raised);stroke:var(--teal);stroke-width:1.2}
+.fd-title{fill:var(--ivory);font:700 13px Inter,system-ui,sans-serif;letter-spacing:.04em}
+.fd-sub{fill:var(--muted);font:400 11px Inter,system-ui,sans-serif}
+.fd-links path{stroke:var(--teal);stroke-width:1.6}
+.fd-arrowhead{fill:var(--teal)}
+.fd-loop rect{fill:none;stroke:var(--line);stroke-width:1.2}
+.fd-loop-title{fill:var(--teal);font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em}
+.fd-pill rect{fill:var(--surface);stroke:var(--line)}
+.fd-pill text{fill:var(--muted);font:500 10px Inter,system-ui,sans-serif}
+.fd-pill-ok rect{stroke:var(--emerald)}.fd-pill-ok text{fill:var(--emerald)}
+.fd-pill-warn rect{stroke:#D9A441}.fd-pill-warn text{fill:#B9822E}
+.fd-node-danger rect{fill:#FDECEC;stroke:#E05252}
+.fd-node-danger .fd-title{fill:#B3261E}
+[data-theme="dark"] .fd-node-danger rect,[data-theme=""] .fd-node-danger rect{fill:#3A1518}
+
+.fd-task{fill:var(--emerald);stroke:var(--surface);stroke-width:1.5}
+.fd-task-halo{fill:var(--emerald);opacity:.18}
+.fd-links path{stroke-dasharray:5 7;animation:fd-flow 1.6s linear infinite}
+@keyframes fd-flow{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.fd-links path{animation:fd-flow 1.6s linear infinite!important}}
+
+/* Diagram blends into the page, no card */
+.architecture{background:none;border:none;padding:0}
+.fd-link-dashed{stroke-dasharray:4 6}
+.fd-link-escalate{stroke:#E05252}
+
+.architecture,[data-theme="light"] .architecture{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
+.fd-node rect{fill:transparent}
+.fd-loop rect{fill:transparent}
+.fd-pill rect{fill:transparent}
+.fd-node-danger rect{fill:transparent}
+
+[data-theme="light"] .architecture,[data-theme="light"] .factory-diagram{background:transparent!important}
+[data-theme="light"] .fd-node rect,[data-theme="light"] .fd-loop rect,[data-theme="light"] .fd-pill rect{fill:var(--bg)!important}
