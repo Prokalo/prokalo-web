@@ -15,6 +15,8 @@ export default function Home() {
         <div className="orbit orbit-one"><div className="orbit-point point-one"/></div>
         <div className="orbit orbit-two"><div className="orbit-point point-two"/></div>
         <div className="orbit orbit-three"><div className="orbit-point point-three"/></div>
+        <div className="orbit orbit-four"><div className="orbit-point point-four"/></div>
+        <div className="orbit orbit-five"><div className="orbit-point point-five"/></div>
         <div className="hero-mark"><Image src="/prokalo-mark.svg" width={300} height={243} alt="" priority/></div>
       </div>
     </section>
