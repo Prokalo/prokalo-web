@@ -102,9 +102,20 @@ export default function Demo(){
       <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?`All ${team.agents.length} agents finished. Awaiting human approval.`:`Merge is locked until all ${team.agents.length} agents finish.`}</span></div>
     </section>
 
-    <section className="gp-detail" aria-label="Selected agent telemetry">
-      <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p><div className="gp-agent-stats"><div><span>Stage</span><strong>{agent.stage}</strong></div><div><span>Started</span><strong>{formatTime(agent.start)}</strong></div><div><span>Hands off to</span><strong>{agent.kind==='planning'?'Builders':agent.kind==='building'?'Tester':agent.kind==='testing'?'Reviewers':'Human approval'}</strong></div></div></article>
-      <article><p className="eyebrow">AGENT HANDOFFS</p><h2>Event log</h2>{agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race or advance the simulation.</p>}</article>
+    <section className="gp-detail" aria-label="Factory floor">
+      <article><p className="eyebrow">FACTORY FLOOR / ALL SPECS</p><h2>Where work is right now</h2>
+        <div className="gp-agent-stats">
+          {['Research','Plan','Build','Review','Deploy'].map(step=>{
+            const kinds={Research:['Researching'],Plan:['Planning'],Build:['Building','Reworking','Stalled'],Review:['Testing','Reviewing','Verifying'],Deploy:['Finished']}[step];
+            const n=teams.flatMap(t=>t.agents).filter(a=>kinds.includes(a.stage)).length;
+            return <div key={step}><span>{step}</span><strong>{n}</strong></div>;
+          })}
+        </div>
+        <p className="gp-detail-status">{waiting>0?`${waiting} spec${waiting>1?'s':''} at the deploy gate, awaiting your approval.`:stalled>0?`${stalled} agent${stalled>1?'s':''} stalled — the factory routes around blocked work instead of stopping the line.`:'All lines moving. No spec is waiting on a human right now.'}</p>
+      </article>
+      <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p>
+        {agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().slice(0,4).map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race.</p>}
+      </article>
     </section>
     <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
   </main>;
