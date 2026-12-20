@@ -25,3 +25,13 @@
 /* Keep hero art clear of the CTA buttons */
 @media(max-width:800px){.hero-art{margin-top:28px}}
 .home-hero .actions{position:relative;z-index:2}
+
+/* Five rings = Navora's five steps: research, plan, build, review, deploy */
+.orbit-one{width:46%}
+.orbit-two{width:60%}
+.orbit-three{width:74%}
+.orbit-four{width:88%;opacity:.55;animation:orbit-spin 48s linear infinite}
+.orbit-five{width:102%;opacity:.35;border-style:dashed;animation:orbit-spin 72s linear infinite reverse}
+.point-four{background:var(--amber);box-shadow:0 0 16px var(--amber)}
+.point-five{background:var(--ivory);box-shadow:0 0 14px var(--ivory)}
+@media(max-width:800px){.orbit-one{width:150px}.orbit-two{width:195px}.orbit-three{width:240px}.orbit-four{width:285px}.orbit-five{width:330px}}
