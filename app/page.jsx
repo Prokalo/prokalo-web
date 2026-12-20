@@ -12,8 +12,9 @@ export default function Home() {
         <div className="actions"><Link href="/navora" className="button primary">Explore Navora <span className="out-arrow" aria-hidden="true"/></Link><a className="button secondary" href="https://github.com/Prokalo/Navora">View Navora repo</a></div>
       </div>
       <div className="hero-art" aria-hidden="true">
-        <div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit orbit-three"/>
-        <div className="orbit-point point-one"/><div className="orbit-point point-two"/><div className="orbit-point point-three"/>
+        <div className="orbit orbit-one"><div className="orbit-point point-one"/></div>
+        <div className="orbit orbit-two"><div className="orbit-point point-two"/></div>
+        <div className="orbit orbit-three"><div className="orbit-point point-three"/></div>
         <div className="hero-mark"><Image src="/prokalo-mark.svg" width={300} height={243} alt="" priority/></div>
       </div>
     </section>
