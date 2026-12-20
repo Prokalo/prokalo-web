@@ -103,7 +103,7 @@ export default function Demo(){
     </section>
 
     <section className="gp-detail" aria-label="Selected agent telemetry">
-      <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p><div className="gp-agent-stats"><div><span>Progress</span><strong>{agent.progress}%</strong></div><div><span>Tokens</span><strong>{fmt(agent.tokens)}</strong></div><div><span>Elapsed</span><strong>{formatTime(agent.elapsed)}</strong></div></div></article>
+      <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p><div className="gp-agent-stats"><div><span>Stage</span><strong>{agent.stage}</strong></div><div><span>Started</span><strong>{formatTime(agent.start)}</strong></div><div><span>Hands off to</span><strong>{agent.kind==='planning'?'Builders':agent.kind==='building'?'Tester':agent.kind==='testing'?'Reviewers':'Human approval'}</strong></div></div></article>
       <article><p className="eyebrow">AGENT HANDOFFS</p><h2>Event log</h2>{agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race or advance the simulation.</p>}</article>
     </section>
     <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
