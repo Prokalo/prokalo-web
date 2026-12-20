@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FactoryDiagram from '../../components/factory-diagram.jsx';
 
 export const metadata = {title:'Navora — Software Factory',description:'Explore specification-driven AI software delivery with Navora.'};
 
@@ -19,15 +20,7 @@ export default function Navora() {
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
         <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>
-      <div className="architecture" aria-label="Specification workflow illustration">
-        <div className="arch-top"><span className="arch-light"/> SPECIFICATION</div>
-        <div className="arch-line"/>
-        <div className="arch-node arch-wide">ORCHESTRATOR <span>Plan · Dispatch</span></div>
-        <div className="arch-line"/>
-        <div className="arch-grid"><div className="arch-node">BUILDER <span>Implementation</span></div><div className="arch-arrow" aria-hidden="true">→</div><div className="arch-node">REVIEWER <span>Verification</span></div></div>
-        <div className="arch-line"/>
-        <div className="arch-node arch-gate">HUMAN APPROVAL <span>Quality gate</span></div>
-      </div>
+      <div className="architecture"><FactoryDiagram/></div>
     </section>
     <section className="workflow-section">
       <p className="eyebrow">WORKFLOW</p><h2>From spec to reviewed work.</h2>
