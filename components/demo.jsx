@@ -45,7 +45,7 @@ export default function Demo(){
   useEffect(()=>{if(raceComplete)setRunning(false)},[raceComplete]);
   function advance(){setElapsed(t=>Math.min(maxRunTime,t+4))}
   function reset(){setElapsed(0);setRunning(false);setApprovals({});setSelected(specs[0].id);setSelectedAgent('planner');setCheckpoint(null);setGuidance('')}
-  function resolveCheckpoint(decision){setCheckpoint({decision,note:guidance.trim()});setGuidance('');setRunning(true)}
+  function resolveCheckpoint(decision){setCheckpoint({decision,note:guidance.trim()});setGuidance('');if(decision==='Denied')setElapsed(t=>Math.max(0,t-8));setRunning(true)}
   function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
   return <main className="grand-prix">
     <div className="gp-heading">
@@ -84,7 +84,7 @@ export default function Demo(){
       </div>
       <span className="gp-checkpoint-note">Simulation paused — in Navora, only this spec waits; the other teams keep building.</span>
     </section>}
-    {checkpoint&&checkpoint!=='pending'&&<p className="gp-checkpoint-done">Checkpoint resolved: <strong>{checkpoint.decision}</strong>{checkpoint.note?` — “${checkpoint.note}”`:''}. Builder 3 resumed with your decision recorded in the ledger.</p>}
+    {checkpoint&&checkpoint!=='pending'&&<p className="gp-checkpoint-done">Checkpoint resolved: <strong>{checkpoint.decision}</strong>{checkpoint.note?` — “${checkpoint.note}”`:''}. {checkpoint.decision==='Denied'?'Builder 3 sent back to rework — watch its progress drop and recover.':'Builder 3 resumed with your decision recorded in the ledger.'}</p>}
 
     <section className="gp-team" aria-label={'Specification '+team.id+' execution team'}>
       <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
