@@ -94,3 +94,9 @@
 .architecture{background:none;border:none;padding:0}
 .fd-link-dashed{stroke-dasharray:4 6}
 .fd-link-escalate{stroke:#E05252}
+
+.architecture,[data-theme="light"] .architecture{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
+.fd-node rect{fill:transparent}
+.fd-loop rect{fill:transparent}
+.fd-pill rect{fill:transparent}
+.fd-node-danger rect{fill:transparent}
