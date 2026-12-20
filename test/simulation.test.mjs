@@ -2,21 +2,25 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime} from '../lib/simulation.mjs';
 
-test('each spec starts with the exact eleven queued agent roles',()=>{
-  const expected=['Planner','Researcher','Builder 1','Builder 2','Builder 3','Builder 4','Builder 5','Tester','Reviewer 1','Reviewer 2','Reviewer 3'];
+test('team size scales with spec complexity and all specs start together',()=>{
   const s=getSnapshot(0);
   assert.equal(s.tokens,0);assert.equal(s.active,0);
+  assert.deepEqual(s.teams.map(t=>t.agents.length),[7,11,9,14]);
   for(const team of s.teams){
-    assert.deepEqual(team.agents.map(a=>a.role),expected);
+    assert.equal(team.agents[0].role,'Planner');
     assert.ok(team.agents.every(a=>a.stage==='Queued'&&a.progress===0));
+    assert.equal(Math.min(...team.agents.map(a=>a.start)),1);
   }
 });
 
 test('builders wait for planning and research; testers and reviewers wait for predecessors',()=>{
   for(const spec of specs){
-    const [planner,research,...rest]=spec.agents;
-    const builders=rest.slice(0,5),tester=rest[5],reviewers=rest.slice(6);
-    assert.ok(builders.every(a=>a.start>=Math.max(planner.finish,research.finish)));
+    const planner=spec.agents[0];
+    const researchers=spec.agents.filter(a=>a.role.startsWith('Researcher'));
+    const builders=spec.agents.filter(a=>a.role.startsWith('Builder'));
+    const tester=spec.agents.find(a=>a.role==='Tester');
+    const reviewers=spec.agents.filter(a=>a.role.startsWith('Reviewer'));
+    assert.ok(builders.every(a=>a.start>=Math.max(planner.finish,...researchers.map(r=>r.finish))));
     assert.ok(tester.start>=Math.max(...builders.map(a=>a.finish)));
     assert.ok(reviewers.every(a=>a.start>=tester.finish));
     assert.equal(getAgent(tester,tester.start-1).stage,'Queued');
@@ -31,7 +35,7 @@ test('parallel teams overlap and a stall stops progress and tokens',()=>{
   assert.ok(getSnapshot(14).teams.filter(t=>t.active>0).length>1);
 });
 
-test('completion requires all eleven agents and approval is a separate gate',()=>{
+test('completion requires all agents and approval is a separate gate',()=>{
   for(const spec of specs){
     assert.notEqual(getTeam(spec,spec.readyAt-1,spec.readyAt-1).stage,'Approved');
     assert.equal(getTeam(spec,spec.readyAt).stage,'Approval');
