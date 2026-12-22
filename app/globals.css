@@ -110,3 +110,6 @@
 .footer-email:hover{color:var(--teal)}
 .footer-copy{color:var(--muted);font-size:14px;margin:22px 0 0}
 .not-found{padding:96px 0 120px}.not-found h1{font-size:clamp(44px,6vw,72px)}
+.guarantees{grid-template-columns:repeat(4,1fr);gap:28px}
+@media(max-width:800px){.guarantees{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.guarantees{grid-template-columns:1fr}}

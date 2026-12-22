@@ -1,15 +1,22 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
+const guarantees = [
+  {title:'Every decision on record', text:'Each agent step, approval and failure is written to an append-only event log.'},
+  {title:'Replay any run', text:'Run state is rebuilt from that log, so any run can be inspected and replayed afterward.'},
+  {title:'Spend capped before each call', text:'Every model call reserves its worst-case tokens and cost against the task budget before it is sent.'},
+  {title:'A person approves the merge', text:'Nothing merges without an authenticated human approval, and one config file stops any role or tool mid-run.'},
+];
+
 export default function Home() {
   return <main className="shell">
     <section className="home-hero">
       <div className="hero-copy">
-        <div className="eyebrow">PROKALO / APPLIED AI</div>
-        <h1>Intelligence<br/><span className="gradient-text">orchestrated.</span></h1>
-        <p className="lead">We build AI systems that work together. From a single specification to coordinated execution, with human oversight at every critical step.</p>
-        <p className="hero-proof">Applied AI for insurance and operations teams — built by Elias Arellano, AI engineer.</p>
-        <div className="actions"><Link href="/navora" className="button primary">Explore Navora <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a className="button secondary" href="https://github.com/Prokalo/Navora">View Navora repo</a></div>
+        <div className="eyebrow">PROKALO / NAVORA</div>
+        <h1>AI agents that<br/><span className="gradient-text">show their work.</span></h1>
+        <p className="lead">Navora takes a software specification through planning, building, review and a human merge decision, and records every step so you can inspect, replay or stop any run.</p>
+        <p className="hero-proof">In development · 2,982 tests passing offline · Built by Elias Arellano Campos, AI engineer</p>
+        <div className="actions"><Link href="/navora/demo" className="button primary">Try the demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><Link className="button secondary" href="/navora">How Navora works</Link></div>
       </div>
       <div className="hero-art" aria-hidden="true">
         <div className="orbit orbit-one"><div className="orbit-point point-one"/></div>
@@ -21,9 +28,9 @@ export default function Home() {
       </div>
     </section>
     <section className="product-entry">
-      <div><p className="eyebrow">THE SOFTWARE FACTORY</p><h2>Navora</h2><p>Specification-driven software delivery, orchestrated through builders, reviewers, and quality gates.</p></div>
-      <Link className="text-link" href="/navora">Discover the factory <span className="out-arrow next-arrow" aria-hidden="true"/></Link>
+      <div><p className="eyebrow">WHY NAVORA</p><h2>Agents you can audit.</h2><p>Teams can't hand code to AI agents they can't check. Navora is built so every run leaves evidence a reviewer can trust.</p></div>
+      <Link className="text-link" href="/navora">See what's real today <span className="out-arrow next-arrow" aria-hidden="true"/></Link>
     </section>
-    <div className="principles"><div><h3>Orchestration</h3><p>Coordinate work across specialized roles.</p></div><div><h3>Verification</h3><p>Review evidence before advancing a specification.</p></div><div><h3>Visibility</h3><p>Understand progress, constraints, and decisions.</p></div></div>
+    <div className="principles guarantees">{guarantees.map(g=><div key={g.title}><h3>{g.title}</h3><p>{g.text}</p></div>)}</div>
   </main>
 }
