@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {getSnapshot,formatTime,maxRunTime,specs} from '../lib/simulation.mjs';
+import {getSnapshot,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
 
 const fmt=n=>n.toLocaleString('en-US');
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
@@ -31,12 +31,12 @@ export default function Demo(){
   const [selectedAgent,setSelectedAgent]=useState('planner');
   const [checkpoint,setCheckpoint]=useState(null); // null | 'pending' | {decision,note}
   const [guidance,setGuidance]=useState('');
-  const checkpointDue=elapsed>=30&&checkpoint===null;
+  const checkpointDue=elapsed>=checkpointPlan.at&&checkpoint===null;
   const {teams,tokens,active,stalled,approved,waiting}=getSnapshot(elapsed,approvals);
   const team=teams.find(t=>t.id===selected);
   const agent=team.agents.find(a=>a.id===selectedAgent);
   const raceComplete=elapsed>=maxRunTime;
-  useEffect(()=>{if(checkpointDue){setCheckpoint('pending');setRunning(false);setSelected('0.6');setSelectedAgent('builder-3')}},[checkpointDue]);
+  useEffect(()=>{if(checkpointDue){setCheckpoint('pending');setRunning(false);setSelected(checkpointPlan.spec);setSelectedAgent(checkpointPlan.agent)}},[checkpointDue]);
   useEffect(()=>{
     if(!running||raceComplete)return;
     const timer=setInterval(()=>setElapsed(t=>Math.min(maxRunTime,t+speed)),1000);
@@ -49,7 +49,7 @@ export default function Demo(){
   function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
   return <main className="grand-prix">
     <div className="gp-heading">
-      <div><Link href="/navora" className="gp-kicker">NAVORA / SOFTWARE FACTORY</Link><h1>Now Building<span>.</span></h1><p>Specification teams · Parallel execution</p></div>
+      <div><Link href="/navora" className="gp-kicker">NAVORA / SOFTWARE FACTORY</Link><h1>Now Building<span>.</span></h1><p>A simulated run: four specs build in parallel, and you approve each merge.</p></div>
       <div className="gp-controls">
         <label className="gp-speed">Speed <select aria-label="Simulation speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></label>
         <button className="button primary gp-start" onClick={()=>setRunning(v=>!v)} disabled={raceComplete}>{running?'Pause race':elapsed?'Resume race':'Start race'}</button>
@@ -76,7 +76,7 @@ export default function Demo(){
     {checkpoint==='pending'&&<section className="gp-checkpoint" role="alertdialog" aria-label="Agent needs your input">
       <p className="eyebrow">HUMAN CHECKPOINT · SPEC-0.6 / BUILDER 3</p>
       <h2>Agent needs your input</h2>
-      <p>Builder 3 hit a concurrency conflict: two specs write to the same ledger. It proposes serializing writes behind a lock, which is safer but ~15% slower. Approve the approach, deny it and send it back to rework, or give your own guidance.</p>
+      <p>Builder 3 is stalled on a concurrency conflict: two specs write to the same ledger. It proposes serializing writes behind a lock, which is safer but ~15% slower. Approve the approach, deny it and send it back to rework, or give your own guidance.</p>
       <div className="gp-checkpoint-options">
         <div className="gp-checkpoint-option"><strong>1 · Approve</strong><span>Builder 3 proceeds with the lock.</span><button className="button primary" onClick={()=>resolveCheckpoint('Approved')}>Approve approach</button></div>
         <div className="gp-checkpoint-option"><strong>2 · Deny</strong><span>Send it back to rework the approach.</span><button className="button secondary" onClick={()=>resolveCheckpoint('Denied')}>Deny — rework</button></div>
@@ -105,13 +105,13 @@ export default function Demo(){
     <section className="gp-detail" aria-label="Factory floor">
       <article><p className="eyebrow">FACTORY FLOOR / ALL SPECS</p><h2>Where work is right now</h2>
         <div className="gp-agent-stats">
-          {['Research','Plan','Build','Review','Deploy'].map(step=>{
-            const kinds={Research:['Researching'],Plan:['Planning'],Build:['Building','Reworking','Stalled'],Review:['Testing','Reviewing','Verifying'],Deploy:['Finished']}[step];
+          {['Research','Plan','Build','Review','Done'].map(step=>{
+            const kinds={Research:['Researching'],Plan:['Planning'],Build:['Building','Reworking','Stalled'],Review:['Testing','Reviewing','Verifying'],Done:['Finished']}[step];
             const n=teams.flatMap(t=>t.agents).filter(a=>kinds.includes(a.stage)).length;
             return <div key={step}><span>{step}</span><strong>{n}</strong></div>;
           })}
         </div>
-        <p className="gp-detail-status">{waiting>0?`${waiting} spec${waiting>1?'s':''} at the deploy gate, awaiting your approval.`:stalled>0?`${stalled} agent${stalled>1?'s':''} stalled — the factory routes around blocked work instead of stopping the line.`:'All lines moving. No spec is waiting on a human right now.'}</p>
+        <p className="gp-detail-status">{waiting>0?`${waiting} spec${waiting>1?'s':''} at the merge gate, awaiting your approval.`:stalled>0?`${stalled} agent${stalled>1?'s':''} stalled — the factory routes around blocked work instead of stopping the line.`:'All lines moving. No spec is waiting on a human right now.'}</p>
       </article>
       <article><p className="eyebrow">SPEC-{team.id} / SELECTED AGENT</p><h2>{agent.role}</h2><p className="gp-detail-status">{agent.detail}</p>
         {agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().slice(0,4).map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race.</p>}
