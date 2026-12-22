@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime} from '../lib/simulation.mjs';
+import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime,checkpoint} from '../lib/simulation.mjs';
 
 test('team size scales with spec complexity and all specs start together',()=>{
   const s=getSnapshot(0);
@@ -60,4 +60,11 @@ test('agent progress and token usage are monotonic and finished telemetry is fro
     assert.equal(prior.progress,100);
   }
   assert.equal(formatTime(61),'01:01');
+});
+
+test('the human checkpoint opens while its builder is stalled',()=>{
+  const spec=specs.find(s=>s.id===checkpoint.spec);
+  const agent=spec.agents.find(a=>a.id===checkpoint.agent);
+  assert.equal(getAgent(agent,checkpoint.at).stage,'Stalled');
+  assert.ok(checkpoint.at<maxRunTime);
 });

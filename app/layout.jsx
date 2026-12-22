@@ -8,20 +8,20 @@ const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 export const metadata = {
   metadataBase: new URL('https://prokalo.ai'),
-  title: { default: 'Prokalo — Intelligence orchestrated.', template: '%s | Prokalo' },
-  description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
+  title: { default: 'Prokalo — AI agents that show their work', template: '%s | Prokalo' },
+  description: 'Navora is a software factory of AI agents that records every decision, so runs can be inspected, replayed and stopped. Built by Prokalo.',
   icons: { icon: '/prokalo-mark.svg' },
   openGraph: {
-    title: 'Prokalo — Intelligence orchestrated.',
-    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
+    title: 'Prokalo — AI agents that show their work',
+    description: 'Navora is a software factory of AI agents that records every decision, so runs can be inspected, replayed and stopped. Built by Prokalo.',
     url: 'https://prokalo.ai',
     siteName: 'Prokalo',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Prokalo — Intelligence orchestrated.',
-    description: 'Prokalo builds orchestrated AI systems. Explore Navora, our software factory.',
+    title: 'Prokalo — AI agents that show their work',
+    description: 'Navora is a software factory of AI agents that records every decision, so runs can be inspected, replayed and stopped. Built by Prokalo.',
   },
 };
 
