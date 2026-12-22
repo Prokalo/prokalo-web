@@ -36,6 +36,6 @@ export default function RootLayout({children}) {
       <SiteNav/>
     </div></header>
     {children}
-    <footer className="site-footer"><div className="shell footer-contact"><a className="footer-email" href="mailto:elias@prokalo.ai">Get in touch</a><p className="footer-copy">© 2026 Prokalo</p></div></footer>
+    <footer className="site-footer"><div className="shell footer-inner"><Link href="/" className="brand"><Image src="/prokalo-mark.svg" width={25} height={21} alt="" /> Prokalo</Link><span>Intelligence orchestrated.</span><a href="mailto:elias@prokalo.ai">Get in touch</a><a href="https://github.com/Prokalo">GitHub <span className="out-arrow" aria-hidden="true"/></a><span>© 2026 Prokalo</span></div></footer>
   </body></html>
 }
