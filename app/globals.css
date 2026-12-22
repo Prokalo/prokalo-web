@@ -103,3 +103,9 @@
 
 [data-theme="light"] .architecture,[data-theme="light"] .factory-diagram{background:transparent!important}
 [data-theme="light"] .fd-node rect,[data-theme="light"] .fd-loop rect,[data-theme="light"] .fd-pill rect{fill:var(--bg)!important}
+
+.footer-contact{padding:44px 0 36px}
+.footer-touch{color:var(--muted);font-size:15px;margin:0 0 10px}
+.footer-email{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.footer-email:hover{color:var(--teal)}
+.footer-copy{color:var(--muted);font-size:14px;margin:22px 0 0}
