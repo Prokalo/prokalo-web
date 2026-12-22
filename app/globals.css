@@ -125,3 +125,5 @@
 .status-stack{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:24px 0 0}.status-stack span{color:var(--muted);font-size:14px;margin-right:6px}.status-stack code{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
 .status-source{color:var(--muted);font-size:13px;margin:16px 0 0}.status-source a{color:var(--ivory);display:inline-flex;align-items:center;gap:6px}.status-source a:hover{color:var(--teal)}
 @media(max-width:800px){.status-numbers{grid-template-columns:repeat(2,1fr)}.status-grid{grid-template-columns:1fr}}
+.diagram-scroll{width:100%}.diagram-hint{display:none}
+@media(max-width:600px){.diagram-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.diagram-scroll .factory-diagram{min-width:560px}.diagram-hint{display:block;color:var(--muted);font-size:12px;margin:12px 0 0;text-align:center}}

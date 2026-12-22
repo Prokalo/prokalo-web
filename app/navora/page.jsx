@@ -43,7 +43,7 @@ export default function Navora() {
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
         <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>
-      <div className="architecture"><FactoryDiagram/></div>
+      <div className="architecture"><div className="diagram-scroll" tabIndex={0} aria-label="Navora factory diagram, scrolls sideways on small screens"><FactoryDiagram/></div><p className="diagram-hint" aria-hidden="true">Swipe sideways to see the whole diagram</p></div>
     </section>
     <section className="workflow-section">
       <p className="eyebrow">WORKFLOW</p><h2>From spec to reviewed work.</h2>
