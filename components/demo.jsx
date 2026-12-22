@@ -117,6 +117,6 @@ export default function Demo(){
         {agent.events.length?<ol className="gp-event-list">{[...agent.events].reverse().slice(0,4).map(e=><li key={e.time+'-'+e.stage}><time>{formatTime(e.time)}</time><div><strong>{e.stage}</strong><small>{e.detail}</small></div></li>)}</ol>:<p className="gp-detail-status">No events yet. Start the race.</p>}
       </article>
     </section>
-    <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
+    <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. <Link href="/navora/replay">Watch a real recorded run instead.</Link> {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
   </main>;
 }

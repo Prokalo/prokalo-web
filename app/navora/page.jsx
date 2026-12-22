@@ -61,8 +61,8 @@ export default function Navora() {
       <p className="status-source">Figures from the <a href="https://github.com/Prokalo/Navora/blob/main/docs/architecture/SPEC-002.10-CLOSEOUT.md">December 17 validation report <span className="out-arrow" aria-hidden="true"/></a></p>
     </section>
     <section className="demo-entry">
-      <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry rather than live agent runs.</p></div>
-      <Link className="button primary" href="/navora/demo">Launch demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link>
+      <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry; the replay steps through a real recorded run from Navora's event ledger.</p></div>
+      <div className="actions"><Link className="button primary" href="/navora/demo">Launch demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><Link className="button secondary" href="/navora/replay">Watch a real run</Link></div>
     </section>
   </main>
 }
