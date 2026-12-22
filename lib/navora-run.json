@@ -1,0 +1,353 @@
+{
+ "recorded_at": "2026-12-22",
+ "navora_commit": "1ac6a45040be",
+ "command": "uv run python -m navora.graph.demo",
+ "outcome": "Run COMPLETED | 541 events | config cfg-70f9811cb758040b7e25a7df",
+ "events": 541,
+ "hash_chain_verified": true,
+ "duration_seconds": 12.2,
+ "model_calls": 13,
+ "tool_calls": 27,
+ "tokens_reserved": 58950,
+ "tokens_settled": 1560,
+ "first_hash": "a9501bd45df1",
+ "last_hash": "948bf2d50127",
+ "milestones": [
+  {
+   "seq": 1,
+   "t": 0.0,
+   "type": "intake.accepted",
+   "spec": "billing",
+   "label": "Specification accepted: Add a billing summary",
+   "hash": "a9501bd45df1"
+  },
+  {
+   "seq": 7,
+   "t": 0.17,
+   "type": "agent.started",
+   "spec": "billing",
+   "label": "Orchestrator started",
+   "hash": "80362fa9a9c0"
+  },
+  {
+   "seq": 21,
+   "t": 0.25,
+   "type": "intake.classified",
+   "spec": "billing",
+   "label": "Complexity scored 85, routed as L3",
+   "hash": "19970222ffa0"
+  },
+  {
+   "seq": 25,
+   "t": 0.28,
+   "type": "agent.started",
+   "spec": "billing",
+   "label": "Researcher started",
+   "hash": "c86526f16ff7"
+  },
+  {
+   "seq": 40,
+   "t": 0.38,
+   "type": "agent.started",
+   "spec": "billing",
+   "label": "Planner started",
+   "hash": "5fa11cb65daa"
+  },
+  {
+   "seq": 55,
+   "t": 0.51,
+   "type": "plan.accepted",
+   "spec": "billing",
+   "label": "Plan accepted: database, api, ui",
+   "hash": "fbd7233a16a8"
+  },
+  {
+   "seq": 56,
+   "t": 0.51,
+   "type": "spec.initialized",
+   "spec": "database",
+   "label": "Child spec created (L1)",
+   "hash": "66bc4f5db3c6"
+  },
+  {
+   "seq": 57,
+   "t": 0.51,
+   "type": "spec.initialized",
+   "spec": "api",
+   "label": "Child spec created (L1)",
+   "hash": "cfec49ea0677"
+  },
+  {
+   "seq": 58,
+   "t": 0.52,
+   "type": "spec.initialized",
+   "spec": "ui",
+   "label": "Child spec created (L2)",
+   "hash": "3aaf0cfeebce"
+  },
+  {
+   "seq": 63,
+   "t": 0.56,
+   "type": "agent.started",
+   "spec": "database",
+   "label": "Builder started",
+   "hash": "eee5a2980efd"
+  },
+  {
+   "seq": 78,
+   "t": 0.74,
+   "type": "agent.started",
+   "spec": "database",
+   "label": "Reviewer started",
+   "hash": "0c78f08dc5e7"
+  },
+  {
+   "seq": 102,
+   "t": 1.07,
+   "type": "attempt.finished",
+   "spec": "database",
+   "label": "Build attempt completed, commit 2ec819aa6997",
+   "hash": "7194bc3370c1"
+  },
+  {
+   "seq": 107,
+   "t": 1.22,
+   "type": "agent.started",
+   "spec": "api",
+   "label": "Builder started",
+   "hash": "750a00e639d2"
+  },
+  {
+   "seq": 122,
+   "t": 1.44,
+   "type": "agent.started",
+   "spec": "api",
+   "label": "Reviewer started",
+   "hash": "de8c116bcc7b"
+  },
+  {
+   "seq": 146,
+   "t": 1.85,
+   "type": "attempt.finished",
+   "spec": "api",
+   "label": "Build attempt completed, commit 5c4991c95203",
+   "hash": "c838ca2b1b4c"
+  },
+  {
+   "seq": 151,
+   "t": 2.03,
+   "type": "agent.started",
+   "spec": "ui",
+   "label": "Researcher started",
+   "hash": "32ad24734def"
+  },
+  {
+   "seq": 166,
+   "t": 2.31,
+   "type": "agent.started",
+   "spec": "ui",
+   "label": "Planner started",
+   "hash": "dfb62b7e8fe6"
+  },
+  {
+   "seq": 181,
+   "t": 2.61,
+   "type": "agent.started",
+   "spec": "ui",
+   "label": "Builder started",
+   "hash": "406b15f808e4"
+  },
+  {
+   "seq": 196,
+   "t": 2.93,
+   "type": "agent.started",
+   "spec": "ui",
+   "label": "Reviewer started",
+   "hash": "eaf447cfc913"
+  },
+  {
+   "seq": 220,
+   "t": 3.49,
+   "type": "attempt.finished",
+   "spec": "ui",
+   "label": "Build attempt completed, commit 264d50254af3",
+   "hash": "6e88126d0bb5"
+  },
+  {
+   "seq": 227,
+   "t": 3.83,
+   "type": "integration.started",
+   "spec": "billing",
+   "label": "Integration: merging database",
+   "hash": "1c3b02af32d4"
+  },
+  {
+   "seq": 247,
+   "t": 4.1,
+   "type": "integration.started",
+   "spec": "billing",
+   "label": "Integration: merging api",
+   "hash": "f1161b404e38"
+  },
+  {
+   "seq": 267,
+   "t": 4.37,
+   "type": "integration.started",
+   "spec": "billing",
+   "label": "Integration: merging ui",
+   "hash": "1db546e0ca0f"
+  },
+  {
+   "seq": 286,
+   "t": 4.72,
+   "type": "integration.failed",
+   "spec": "billing",
+   "label": "Integration tests failed",
+   "hash": "bb1e8820b3ab"
+  },
+  {
+   "seq": 290,
+   "t": 4.83,
+   "type": "diagnosis.started",
+   "spec": "billing",
+   "label": "Diagnosis started",
+   "hash": "4502870b2839"
+  },
+  {
+   "seq": 328,
+   "t": 5.76,
+   "type": "diagnosis.concluded",
+   "spec": "billing",
+   "label": "Diagnosis: defect in api",
+   "hash": "58f8b2063c54"
+  },
+  {
+   "seq": 330,
+   "t": 5.78,
+   "type": "retry.reserved",
+   "spec": "billing",
+   "label": "Retry reserved in the ledger before it runs",
+   "hash": "d5686a41003b"
+  },
+  {
+   "seq": 335,
+   "t": 5.94,
+   "type": "agent.started",
+   "spec": "api",
+   "label": "Builder started",
+   "hash": "0b60708b91e5"
+  },
+  {
+   "seq": 350,
+   "t": 6.39,
+   "type": "agent.started",
+   "spec": "api",
+   "label": "Reviewer started",
+   "hash": "e4b56d1b6402"
+  },
+  {
+   "seq": 374,
+   "t": 7.18,
+   "type": "attempt.finished",
+   "spec": "api",
+   "label": "Build attempt completed, commit 0461fb0232fb",
+   "hash": "e96ce46bf431"
+  },
+  {
+   "seq": 389,
+   "t": 8.09,
+   "type": "integration.invalidated",
+   "spec": "billing",
+   "label": "Stale integration discarded; rebuilding api",
+   "hash": "d0ac75e7e14c"
+  },
+  {
+   "seq": 391,
+   "t": 8.31,
+   "type": "integration.started",
+   "spec": "billing",
+   "label": "Integration: merging api",
+   "hash": "1ca0cb5dbf66"
+  },
+  {
+   "seq": 411,
+   "t": 8.64,
+   "type": "integration.started",
+   "spec": "billing",
+   "label": "Integration: merging ui",
+   "hash": "a344ea4ce337"
+  },
+  {
+   "seq": 465,
+   "t": 9.67,
+   "type": "delivery.updated",
+   "spec": "billing",
+   "label": "Change ready for delivery, commit 64420af1ba19",
+   "hash": "b6e563fa37a3"
+  },
+  {
+   "seq": 488,
+   "t": 9.96,
+   "type": "delivery.updated",
+   "spec": "billing",
+   "label": "Delivery checks passed",
+   "hash": "a26a832c3e24"
+  },
+  {
+   "seq": 492,
+   "t": 10.01,
+   "type": "human.requested",
+   "spec": "billing",
+   "label": "Paused: Approve merge of 64420af1ba19",
+   "hash": "95746f0c400f"
+  },
+  {
+   "seq": 494,
+   "t": 10.02,
+   "type": "run.transitioned",
+   "spec": "billing",
+   "label": "Run waiting",
+   "hash": "b78f2125bbd4"
+  },
+  {
+   "seq": 497,
+   "t": 10.54,
+   "type": "human.decided",
+   "spec": "billing",
+   "label": "Human decision: APPROVE",
+   "hash": "40ae9ede12ba"
+  },
+  {
+   "seq": 500,
+   "t": 11.15,
+   "type": "run.transitioned",
+   "spec": "billing",
+   "label": "Run running",
+   "hash": "f4de5a8331a8"
+  },
+  {
+   "seq": 523,
+   "t": 11.79,
+   "type": "delivery.updated",
+   "spec": "billing",
+   "label": "Merged after approval, commit 5510fc38e89c",
+   "hash": "bc16ed6a5bee"
+  },
+  {
+   "seq": 536,
+   "t": 12.13,
+   "type": "delivery.updated",
+   "spec": "billing",
+   "label": "Deployed (mocked)",
+   "hash": "19ac4e265eaf"
+  },
+  {
+   "seq": 539,
+   "t": 12.16,
+   "type": "run.transitioned",
+   "spec": "billing",
+   "label": "Run completed",
+   "hash": "9030ab5dbd8c"
+  }
+ ]
+}
