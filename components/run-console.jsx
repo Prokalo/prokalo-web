@@ -28,9 +28,9 @@ export default function RunConsole() {
   const lastSeq = useRef(0);
 
   useEffect(() => {
-    const r = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReduced(r);
-    if (r) { setT(end); return; }
+    // Visitors who ask for less motion still see the run replay line by line (it's text, not movement);
+    // only the background pulses are skipped for them, below.
+    setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches);
     let raf = 0, start = performance.now(), holdUntil = 0, visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.1 });
     io.observe(boxRef.current);
