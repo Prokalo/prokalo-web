@@ -2,6 +2,8 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {getSnapshot,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import SignalBand from './signal-band.jsx';
+import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
@@ -46,8 +48,9 @@ export default function Demo(){
   function advance(){setElapsed(t=>Math.min(maxRunTime,t+4))}
   function reset(){setElapsed(0);setRunning(false);setApprovals({});setSelected(specs[0].id);setSelectedAgent('planner');setCheckpoint(null);setGuidance('')}
   function resolveCheckpoint(decision){setCheckpoint({decision,note:guidance.trim()});setGuidance('');if(decision==='Denied')setElapsed(t=>Math.max(0,t-8));setRunning(true)}
-  function approve(){if(team.stage==='Approval')setApprovals(p=>({...p,[team.id]:elapsed}))}
-  return <main className="grand-prix">
+  function approve(){if(team.stage==='Approval'){setApprovals(p=>({...p,[team.id]:elapsed}));emitPulse({x:innerWidth*.7,y:140,strength:1})}}
+  return <main className="gp-page">
+    <SignalBand className="gp-band">
     <div className="gp-heading">
       <div><Link href="/navora" className="gp-kicker">NAVORA / SOFTWARE FACTORY</Link><h1>Now Building<span>.</span></h1><p>A simulated run: four specs build in parallel, and you approve each merge.</p></div>
       <div className="gp-controls">
@@ -57,6 +60,8 @@ export default function Demo(){
         <button className="button secondary" onClick={reset}>Reset</button>
       </div>
     </div>
+    </SignalBand>
+    <div className="grand-prix">
     <div className="gp-dashboard" aria-label="Race telemetry">
       <div className="gp-stat"><span>Elapsed</span><strong>{formatTime(elapsed)}</strong></div>
       <div className="gp-stat"><span>Simulated tokens</span><strong>{fmt(tokens)}</strong></div>
@@ -118,5 +123,6 @@ export default function Demo(){
       </article>
     </section>
     <p className="gp-note">Synthetic demonstration only. No real agent executions or repository merges occur. <Link href="/navora/replay">Watch a real recorded run instead.</Link> {waiting>0&&`${waiting} team${waiting>1?'s':''} awaiting approval.`}</p>
+    </div>
   </main>;
 }
