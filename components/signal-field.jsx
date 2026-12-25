@@ -38,7 +38,7 @@ export default function SignalField({ className }) {
       const t = now / 1000, d = img.data;
       for (let x = 0; x < w; x++) {
         const nx = x / w;
-        const crest = h * (0.5 + 0.34 * ridge(nx * 2.2, reduced ? 0 : t)); // ridge height in dither rows
+        const crest = h * (0.5 + 0.34 * ridge(nx * 2.2, reduced ? 0 : t * 0.45)); // ridge height in dither rows
         for (let y = 0; y < h; y++) {
           const k = (y * w + x) * 4;
           const below = (y - crest) / (h - crest + 1);

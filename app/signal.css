@@ -162,6 +162,6 @@
 @media(max-width:900px){.sg-mark{opacity:.5;-webkit-mask:linear-gradient(180deg,#000 50%,transparent 100%);mask:linear-gradient(180deg,#000 50%,transparent 100%);height:min(100%,760px)}[data-theme="light"] .sg-mark{opacity:.5}}
 
 /* The drifting pixel ridge sits behind every page and stays put as you scroll */
-.sg-page-field{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;z-index:-2;pointer-events:none;opacity:.45;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%) intersect,linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%)}
-[data-theme="light"] .sg-page-field{opacity:.42}
-@media(max-width:900px){.sg-page-field{opacity:.28;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 60%);mask:linear-gradient(180deg,transparent 0%,#000 60%)}}
+.sg-page-field{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;z-index:-2;pointer-events:none;opacity:.32;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%) intersect,linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%)}
+[data-theme="light"] .sg-page-field{opacity:.3}
+@media(max-width:900px){.sg-page-field{opacity:.22;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 60%);mask:linear-gradient(180deg,transparent 0%,#000 60%)}}
