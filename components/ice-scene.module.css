@@ -1,9 +1,9 @@
 /* Ice-cave scroll scene. Sizes are design px: desktop drawn at 1440 wide, phone at 415. */
-.scene{--u:min(100vw / 1440, 100svh / 760);position:relative;height:380vh}
+.scene{--u:min(100vw / 1440, 100svh / 760);position:relative;height:380vh;flex:none}
 @media(max-width:1023px){.scene{--u:min(100vw / 415, 100svh / 760)}}
 
 /* The scene is always dark, whatever the site theme. */
-.stageTheme{color-scheme:dark;--bg:#080C0B;--ivory:#F3F5F2;--muted:rgba(243,245,242,.82);--line:rgba(255,255,255,.25);--teal:#00BFA5;--emerald:#36F5A2;--lime:#C4FF70;color:#F3F5F2}
+.stageTheme{color-scheme:dark;--brand-gradient:linear-gradient(100deg,#2FE3C4,#36F5A2 50%,#C4FF70);--bg:#080C0B;--ivory:#F3F5F2;--muted:rgba(243,245,242,.82);--line:rgba(255,255,255,.25);--teal:#00BFA5;--emerald:#36F5A2;--lime:#C4FF70;color:#F3F5F2}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#06100D}
 .probe{position:absolute;width:calc(100 * var(--u));height:0;visibility:hidden}
 .host{position:absolute;inset:0}

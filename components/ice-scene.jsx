@@ -171,7 +171,8 @@ export default function IceScene() {
       const vx = (ux - 0.5) / sx + 0.5, vy = (uy - 0.5) / sy + 0.5;
       el.style.transform = `translate3d(${vx * W}px, ${(1 - vy) * H}px, 0) translate(-50%, -50%)`;
       el.style.setProperty('--mark-w', `${(w / sx) * W}px`);
-      const spin = 180 * smoothstep(invLerp(MARK_SPIN[0], MARK_SPIN[1], frameIndex));
+      // A full turn, so the mark ends the right way round.
+      const spin = 360 * smoothstep(invLerp(MARK_SPIN[0], MARK_SPIN[1], frameIndex));
       markImgRef.current.style.transform = `rotateY(${spin}deg)`;
       el.style.opacity = '1';
     };
@@ -189,7 +190,7 @@ export default function IceScene() {
       el.querySelector('[data-detail]').style.setProperty('--detail', String(clamp((local - 0.62) / 0.38)));
     };
 
-    let last = performance.now();
+    let last = performance.now(), wasPast = false;
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.max(0, now - last); last = now;
@@ -219,6 +220,10 @@ export default function IceScene() {
       const frame = sequence.nearest(index);
       if (depth && frame) { depth.draw(frame, pointer); placeMark(frame.index); drawGlass(); }
 
+      // Header floats over the scene and steps away once the scene has scrolled past.
+      const past = main.getBoundingClientRect().bottom < 80;
+      if (past !== wasPast) { wasPast = past; root.classList.toggle('ice-past', past); }
+
       applyState(heroRef.current, TIMING.hero);
       applyState(midRef.current, TIMING.mid); revealWords(midRef.current, TIMING.mid);
       applyState(cardsRef.current, TIMING.cards);
@@ -243,7 +248,7 @@ export default function IceScene() {
       removeEventListener('pointermove', onMove);
       root.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('pointerover', onOver);
-      root.classList.remove('ice-cursor', 'ice-intro');
+      root.classList.remove('ice-cursor', 'ice-intro', 'ice-past');
       depth?.destroy(); cave.remove();
       burn?.destroy(); burnCanvas?.remove();
     };
