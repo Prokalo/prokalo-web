@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import SignalField from '../components/signal-field.jsx';
+import SignalMark from '../components/signal-mark.jsx';
 import RunConsole from '../components/run-console.jsx';
 
 const guarantees = [
@@ -14,12 +14,10 @@ export default function Home() {
   return <main>
     <section className="sg-hero">
       <SignalField className="sg-field" />
+      <SignalMark className="sg-mark" cx={0.58} cy={0.5} size={0.92} />
       <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
         <div className="sg-hero-copy">
-          <div className="sg-hero-mark">
-            <Image src="/prokalo-mark.svg" width={738} height={598} alt="Prokalo" priority />
-          </div>
           <div className="sg-meta"><span>PROKALO / NAVORA</span><span className="sg-live"><i aria-hidden="true" />LEDGER LIVE</span></div>
           <h1 className="sg-title"><span>AI agents that</span><span className="gradient-text">show their work.</span></h1>
           <p className="lead">Navora takes a software specification through planning, building, review and a human merge decision, and records every step so you can inspect, replay or stop any run.</p>
