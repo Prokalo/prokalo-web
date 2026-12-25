@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import './globals.css';
+import './signal.css';
 import { Inter } from 'next/font/google';
 import SiteNav from '../components/site-nav';
 

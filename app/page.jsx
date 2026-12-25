@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import SignalField from '../components/signal-field.jsx';
 import RunConsole from '../components/run-console.jsx';
-import './home.css';
 
 const guarantees = [
   { code: 'LOG', title: 'Every decision on record', text: 'Each agent step, approval and failure is written to an append-only event log.' },
@@ -11,7 +10,7 @@ const guarantees = [
 ];
 
 export default function Home() {
-  return <main className="sg-home">
+  return <main>
     <section className="sg-hero">
       <SignalField className="sg-field" />
       <div className="sg-grid" aria-hidden="true" />
@@ -27,8 +26,6 @@ export default function Home() {
       </div>
     </section>
 
-    <div className="sg-seam" aria-hidden="true" />
-
     <section className="shell sg-why" aria-labelledby="why-title">
       <div className="sg-why-head">
         <p className="eyebrow">WHY NAVORA</p>
@@ -42,8 +39,6 @@ export default function Home() {
         <p>{g.text}</p>
       </article>)}</div>
     </section>
-
-    <div className="sg-seam" aria-hidden="true" />
 
     <div className="shell">
       <section className="founder" id="founder" aria-labelledby="founder-name">
