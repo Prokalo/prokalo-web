@@ -156,3 +156,16 @@
 :root[data-theme="light"]{--amber:#8F5B00}
 .navora-hero>*{min-width:0}
 .not-found-page{display:flex;flex-direction:column}.not-found-band{flex:1;border-bottom:0}
+
+/* The brand, large: mark and name at the top of the home hero */
+.sg-brand{display:flex;align-items:center;gap:clamp(14px,1.6vw,22px);padding-bottom:26px;margin-bottom:26px;background-image:linear-gradient(90deg,var(--line),var(--line) 70%,transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:0 100%}
+.sg-brand-mark{width:auto;height:clamp(58px,6.4vw,92px);filter:drop-shadow(0 0 28px color-mix(in srgb,var(--emerald) 30%,transparent))}
+.sg-brand-word{width:clamp(230px,27vw,400px);height:auto;margin-top:clamp(2px,.4vw,6px)}
+[data-theme="light"] .sg-brand-word{filter:invert(1)}
+.sg-hero-copy .sg-meta{margin-bottom:22px}
+/* The brand closes the page: a faint outlined wordmark across the footer */
+.sg-footer-mark{padding:6px 0 0;overflow:hidden;height:clamp(70px,13.5vw,170px);pointer-events:none;user-select:none}
+.sg-footer-mark img{display:block;width:calc(100% + 8%);max-width:none;height:auto;margin-left:-4%;opacity:.7}
+.sg-footer-light{display:none!important}
+[data-theme="light"] .sg-footer-dark{display:none!important}[data-theme="light"] .sg-footer-light{display:block!important;opacity:.55}
+@media(max-width:500px){.sg-brand{padding-bottom:20px;margin-bottom:20px}}
