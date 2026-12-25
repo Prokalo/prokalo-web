@@ -145,7 +145,6 @@
   .gp-gate{flex-direction:column;align-items:flex-start;gap:7px}
   .gp-detail{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.gp-car-course .race-car,.gp-team-progress i,.gp-tab-progress i{transition:none}}
 
 /* Light theme demo */
 [data-theme="light"] .grand-prix{--race-road:#E3ECE6;--race-outline:#C4D2C9;--race-muted:#52635B;--race-amber:#9A6A00}

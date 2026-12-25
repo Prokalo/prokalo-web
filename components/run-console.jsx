@@ -23,14 +23,10 @@ const status = (shown) => {
 
 export default function RunConsole() {
   const [t, setT] = useState(0);
-  const [reduced, setReduced] = useState(false);
   const boxRef = useRef(null);
   const lastSeq = useRef(0);
 
   useEffect(() => {
-    // Visitors who ask for less motion still see the run replay line by line (it's text, not movement);
-    // only the background pulses are skipped for them, below.
-    setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches);
     let raf = 0, start = performance.now(), holdUntil = 0, visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.1 });
     io.observe(boxRef.current);
@@ -49,11 +45,11 @@ export default function RunConsole() {
   const shown = run.milestones.filter((m) => m.t <= t);
   const newest = shown.at(-1);
   useEffect(() => {
-    if (!newest || newest.seq === lastSeq.current || reduced) return;
+    if (!newest || newest.seq === lastSeq.current) return;
     lastSeq.current = newest.seq;
     const r = boxRef.current?.getBoundingClientRect();
     if (r) emitPulse({ x: r.left + 24, y: r.top + r.height * 0.55, strength: tone(newest.type) === 'warn' ? 1.1 : tone(newest.type) === 'human' ? 0.95 : 0.6 });
-  }, [newest, reduced]);
+  }, [newest]);
 
   const [label, kind] = status(shown);
   const rows = shown.slice(-ROWS);

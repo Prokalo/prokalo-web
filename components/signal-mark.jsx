@@ -16,7 +16,7 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d', { alpha: true });
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = false; // the site animates for every visitor, whatever their motion setting
     let w = 0, h = 0, img = null, raf = 0, alive = true, last = 0, palette = [];
     let shape = null, x0 = 0, x1 = 1, y0 = 0, y1 = 1;
     const pulses = [];

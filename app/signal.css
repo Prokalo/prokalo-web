@@ -76,7 +76,6 @@
   .sg-console-stats div{padding:10px 12px}.sg-console-stats dd{font-size:14px}
   .sg-cells{grid-template-columns:1fr}.sg-cell{border-left:0!important;border-top:1px solid var(--line)!important}.sg-cell:first-child{border-top:0!important}
 }
-@media(prefers-reduced-motion:reduce){.sg-live i,.sg-dot.live{animation:none!important}}
 
 /* Signal band: the top of every page, with the field and grid behind it */
 .sg-band{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line)}

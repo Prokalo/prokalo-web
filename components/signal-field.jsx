@@ -18,7 +18,7 @@ export default function SignalField({ className }) {
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d', { alpha: true });
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = false; // the site animates for every visitor, whatever their motion setting
     let w = 0, h = 0, img = null, raf = 0, alive = true, last = 0, palette = [];
     const pulses = [];
 
