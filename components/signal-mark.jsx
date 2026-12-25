@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { onPulse } from '../lib/ledger-pulse.js';
 
 // The Prokalo bolt drawn in the same ordered-dither pixels as the signal field.
-// A bright pixel outline, a faint fill, a slow light sweep, and a flare each time the run console logs an event.
+// A bright pixel outline, a faint fill, a slow light sweep, and a soft glow each time the run console logs an event.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const CELL = 4;
 const BOLT = 'M291 84H578C640 84 682 127 682 189C682 253 637 301 576 301H445L571 188H339L278 301H415L161 552L246 370H125L291 84Z';
@@ -77,11 +77,6 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
         const sweep = reduced ? 0 : Math.exp(-(diag * diag) / 0.004) * 0.32;
         let v = s === 2 ? 0.46 : 0.05;
         v += (sweep + flare) * (s === 2 ? 1 : 0.55);
-        for (const p of pulses) {
-          const age = (now - p.start) / 1000;
-          const ring = Math.hypot(x - p.x * w, (y - p.y * h) * 1.6) - age * 70;
-          v += Math.exp(-(ring * ring) / 50) * Math.max(0, 1 - age / 2.6) * p.strength * (s === 2 ? 0.7 : 0.4);
-        }
         if (v <= BAYER[(y & 3) * 4 + (x & 3)]) { d[k + 3] = 0; continue; }
         const g = Math.min(1, Math.max(0, u));
         const c = palette.length ? (g < 0.5 ? mix(palette[0], palette[1], g * 2) : mix(palette[1], palette[2], (g - 0.5) * 2)) : [0, 191, 165];

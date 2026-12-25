@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import SignalField from '../components/signal-field.jsx';
 import SignalMark from '../components/signal-mark.jsx';
 import RunConsole from '../components/run-console.jsx';
 
@@ -13,7 +12,6 @@ const guarantees = [
 export default function Home() {
   return <main>
     <section className="sg-hero">
-      <SignalField className="sg-field" />
       <SignalMark className="sg-mark" cx={0.58} cy={0.5} size={0.92} />
       <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
