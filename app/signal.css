@@ -157,15 +157,21 @@
 .navora-hero>*{min-width:0}
 .not-found-page{display:flex;flex-direction:column}.not-found-band{flex:1;border-bottom:0}
 
-/* The brand, large: mark and name at the top of the home hero */
-.sg-brand{display:flex;align-items:center;gap:clamp(14px,1.6vw,22px);padding-bottom:26px;margin-bottom:26px;background-image:linear-gradient(90deg,var(--line),var(--line) 70%,transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:0 100%}
-.sg-brand-mark{width:auto;height:clamp(58px,6.4vw,92px);filter:drop-shadow(0 0 28px color-mix(in srgb,var(--emerald) 30%,transparent))}
-.sg-brand-word{width:clamp(230px,27vw,400px);height:auto;margin-top:clamp(2px,.4vw,6px)}
-[data-theme="light"] .sg-brand-word{filter:invert(1)}
-.sg-hero-copy .sg-meta{margin-bottom:22px}
-/* The brand closes the page: a faint outlined wordmark across the footer */
-.sg-footer-mark{padding:6px 0 0;overflow:hidden;height:clamp(70px,13.5vw,170px);pointer-events:none;user-select:none}
-.sg-footer-mark img{display:block;width:calc(100% + 8%);max-width:none;height:auto;margin-left:-4%;opacity:.7}
-.sg-footer-light{display:none!important}
-[data-theme="light"] .sg-footer-dark{display:none!important}[data-theme="light"] .sg-footer-light{display:block!important;opacity:.55}
-@media(max-width:500px){.sg-brand{padding-bottom:20px;margin-bottom:20px}}
+/* Home hero: one large mark as the focal point, the copy centred under it, the run console below */
+.sg-hero-inner{grid-template-columns:1fr!important;justify-items:center;text-align:center;gap:56px!important;min-height:0!important;padding:72px 0 96px!important}
+.sg-hero-inner::before{left:-5px;top:24px}.sg-hero-inner::after{right:-5px;bottom:24px}
+.sg-hero-copy{display:flex;flex-direction:column;align-items:center;max-width:860px}
+.sg-hero-copy .sg-meta{justify-content:center;margin-bottom:24px}
+.sg-hero-copy .sg-title{align-items:center;font-size:clamp(44px,6vw,88px)}
+.sg-hero-copy .lead{margin-left:auto;margin-right:auto;max-width:640px}
+.sg-hero-copy .actions{justify-content:center}
+.sg-hero-mark{position:relative;width:clamp(230px,25vw,340px);aspect-ratio:1;display:grid;place-items:center;margin:0 0 40px;border:1px solid var(--line);isolation:isolate;
+  background:radial-gradient(circle at 50% 54%,color-mix(in srgb,var(--teal) 24%,transparent),transparent 64%),linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0/25% 25%,linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0/25% 25%}
+.sg-hero-mark img{width:68%;height:auto;filter:drop-shadow(0 0 36px color-mix(in srgb,var(--emerald) 35%,transparent)) drop-shadow(0 0 80px color-mix(in srgb,var(--teal) 22%,transparent))}
+/* Crosshair corners on the tile */
+.sg-hero-mark::before,.sg-hero-mark::after{content:"";position:absolute;width:11px;height:11px;background:linear-gradient(var(--muted),var(--muted)) center/100% 1px no-repeat,linear-gradient(var(--muted),var(--muted)) center/1px 100% no-repeat;opacity:.7}
+.sg-hero-mark::before{left:-6px;top:-6px}.sg-hero-mark::after{right:-6px;bottom:-6px}
+.sg-hero .sg-field{-webkit-mask:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 40%,#000 70%,#000 100%);mask:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 40%,#000 70%,#000 100%)}
+.sg-hero .sg-console{width:min(100%,940px);text-align:left}
+@media(max-width:600px){.sg-hero-mark{width:200px;margin-bottom:32px}.sg-hero-inner{padding:56px 0 64px!important;gap:44px!important}}
+

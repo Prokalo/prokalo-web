@@ -17,9 +17,8 @@ export default function Home() {
       <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
         <div className="sg-hero-copy">
-          <div className="sg-brand">
-            <Image src="/prokalo-mark.svg" width={738} height={598} alt="" priority className="sg-brand-mark" />
-            <Image src="/prokalo-wordmark.svg" width={918} height={154} alt="Prokalo" priority className="sg-brand-word" />
+          <div className="sg-hero-mark">
+            <Image src="/prokalo-mark.svg" width={738} height={598} alt="Prokalo" priority />
           </div>
           <div className="sg-meta"><span>PROKALO / NAVORA</span><span className="sg-live"><i aria-hidden="true" />LEDGER LIVE</span></div>
           <h1 className="sg-title"><span>AI agents that</span><span className="gradient-text">show their work.</span></h1>
