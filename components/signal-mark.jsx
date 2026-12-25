@@ -11,7 +11,7 @@ const BOX = { x: 125, y: 84, w: 557, h: 468 };
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
 
-export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }) {
+export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9, stack = true }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -28,7 +28,7 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
     const rasterize = () => {
       // Fit the bolt inside size × the field, centred on (cx, cy), then sample it into dither cells.
       // Below 900px the hero stacks, so the bolt moves up behind the headline instead of hiding behind the console.
-      const narrow = w * CELL < 900;
+      const narrow = stack && w * CELL < 900;
       const s = narrow ? Math.min((w * 0.86) / BOX.w, (h * 0.5) / BOX.h) : Math.min((h * size) / BOX.h, (w * size) / BOX.w);
       const mx = narrow ? w * 0.56 : w * cx;
       const my = narrow ? (BOX.h * s) / 2 + 56 / CELL : h * cy;
@@ -110,6 +110,6 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
     });
     if (!reduced) raf = requestAnimationFrame(loop);
     return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); themeObserver.disconnect(); off(); };
-  }, [cx, cy, size]);
+  }, [cx, cy, size, stack]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
