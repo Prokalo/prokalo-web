@@ -2,6 +2,8 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import run from '../lib/navora-run.json';
+import SignalBand from './signal-band.jsx';
+import {emitPulse} from '../lib/ledger-pulse.js';
 
 const speeds=[{label:'¼×',value:.25},{label:'½×',value:.5},{label:'1×',value:1}];
 const end=run.milestones.at(-1).t;
@@ -22,7 +24,10 @@ export default function RunReplay(){
   const shown=run.milestones.filter(m=>m.t<=t);
   const next=run.milestones.find(m=>m.t>t);
   const current=shown.at(-1);
-  return <main className="shell replay">
+  // Each new event sends a pulse through the field behind the page head.
+  useEffect(()=>{if(current&&playing)emitPulse({x:innerWidth*.72,y:180,strength:tone(current.type)==='warn'?1.1:.7})},[current?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <main className="replay">
+    <SignalBand className="replay-band">
     <div className="replay-head">
       <div>
         <Link href="/navora" className="eyebrow replay-kicker">NAVORA / REAL RUN</Link>
@@ -31,6 +36,8 @@ export default function RunReplay(){
         <p className="replay-honest">Recorded {run.recorded_at} from <code>{run.command}</code> at Navora commit <code>{run.navora_commit}</code>. Models, the repository, delivery and Telegram are mocked; the orchestration, ledger, gates, diagnosis and recovery are real.</p>
       </div>
     </div>
+    </SignalBand>
+    <div className="shell replay-body">
     <div className="replay-stats" aria-label="Run summary">
       <div><strong>{fmt(run.events)}</strong><span>ledger events</span></div>
       <div><strong>{run.hash_chain_verified?'Intact':'Broken'}</strong><span>hash chain, {run.first_hash}… to {run.last_hash}…</span></div>
@@ -57,5 +64,6 @@ export default function RunReplay(){
     </ol>
     {!shown.length&&<p className="replay-empty">Press Play to step through the ledger. Each line is a real event, with its sequence number and the start of its hash.</p>}
     <p className="replay-foot">Showing {run.milestones.length} milestones of {fmt(run.events)} events; the rest are timers, tool authorizations and checkpoints. Reproduce it with <code>{run.command}</code> in the <a href="https://github.com/Prokalo/Navora">Navora repo <span className="out-arrow" aria-hidden="true"/></a></p>
+    </div>
   </main>;
 }
