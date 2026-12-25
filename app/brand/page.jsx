@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import style from '../../brand/style.json';
 import './brand.css';
+import SignalBand from '../../components/signal-band.jsx';
 
 export const metadata = { title: 'Brand kit', robots: { index: false, follow: false } };
 
@@ -18,10 +19,13 @@ const checks = [
 ];
 
 export default function BrandKit() {
-  return <main className="shell brandkit">
-    <p className="eyebrow">BRAND KIT</p>
-    <h1>Prokalo <span className="gradient-text">tokens.</span></h1>
-    <p className="lead">Every colour, font and part the site uses, read from <code>brand/style.json</code>. Not linked from the site.</p>
+  return <main className="brandkit-page">
+    <SignalBand className="brandkit-band">
+      <p className="eyebrow">BRAND KIT</p>
+      <h1>Prokalo <span className="gradient-text">tokens.</span></h1>
+      <p className="lead">Every colour, font and part the site uses, read from <code>brand/style.json</code>. Not linked from the site.</p>
+    </SignalBand>
+    <div className="shell brandkit">
 
     <h2>Palette</h2>
     <div className="bk-swatches">{style.palette.map((p) => <div key={p.name} className="bk-swatch">
@@ -63,5 +67,6 @@ export default function BrandKit() {
 
     <h2>Notes</h2>
     <ul className="bk-notes">{style.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+    </div>
   </main>;
 }

@@ -1,4 +1,4 @@
-.brandkit{padding:72px 0 96px}.brandkit h1{margin-bottom:18px}.brandkit h2{font-size:24px;letter-spacing:-.02em;margin:56px 0 18px;border-top:1px solid var(--line);padding-top:28px}
+.brandkit{padding:8px 0 96px}.brandkit-band .sg-band-inner{padding:72px 0 56px}.brandkit-band h1{margin-bottom:18px}.brandkit-band code{font-size:13px;border:1px solid var(--line);border-radius:5px;padding:1px 6px}.brandkit h2{font-size:24px;letter-spacing:-.02em;margin:56px 0 18px;border-top:1px solid var(--line);padding-top:28px}
 .brandkit code{font-size:13px;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 .bk-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bk-swatch{border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
