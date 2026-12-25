@@ -1,0 +1,82 @@
+{
+  "brand": "Prokalo",
+  "sources": [
+    "Locked Obsidian Emerald palette, stated by Elias (Dec 2026) and in README.md",
+    "Prokalo/branding-assets logo geometry (public/prokalo-mark.svg, public/prokalo-wordmark.svg)",
+    "https://prokalo.ai (read 2026-12-25): fonts, buttons, radii, surfaces"
+  ],
+  "roles": {
+    "ground": "#080C0B",
+    "surface": "#0D1311",
+    "surface-raised": "#141E1A",
+    "text": "#F3F5F2",
+    "text-muted": "#A5B3AD",
+    "line": "#26332E",
+    "accent": "#F3F5F2",
+    "on-accent": "#080C0B",
+    "accent-2": "#00BFA5",
+    "warning": "#FFCA7D",
+    "danger": "#E05252",
+    "display-font": "Inter",
+    "text-font": "Inter",
+    "label-font": "ui-monospace (SFMono-Regular, Consolas)",
+    "radius": "12px",
+    "radius-control": "7px",
+    "radius-pill": "99px",
+    "shadow": null
+  },
+  "palette": [
+    { "name": "Obsidian", "value": "#080C0B" },
+    { "name": "Teal", "value": "#00BFA5" },
+    { "name": "Emerald", "value": "#36F5A2" },
+    { "name": "Lime", "value": "#C4FF70" },
+    { "name": "Ivory", "value": "#F3F5F2" },
+    { "name": "Amber", "value": "#FFCA7D", "note": "stall and approval warnings only" }
+  ],
+  "gradients": [
+    { "name": "Teal to lime", "css": "linear-gradient(100deg, #00BFA5, #36F5A2 52%, #C4FF70)" }
+  ],
+  "themes": {
+    "light": {
+      "ground": "#F7FAF8", "surface": "#FFFFFF", "surface-raised": "#EEF4F0", "line": "#D8E2DC",
+      "text": "#0B1512", "text-muted": "#52635B", "accent": "#0B1512", "on-accent": "#F7FAF8",
+      "teal": "#007A65", "emerald": "#008F5A", "lime": "#4F8C00"
+    }
+  },
+  "fonts": [
+    { "family": "Inter", "role": "display and text", "source": "free: Google Fonts, self-hosted by next/font", "weights": [400, 500, 600, 700], "scripts": ["latin"] }
+  ],
+  "type_scale": {
+    "display": "clamp(52px, 7.5vw, 99px)/0.99/-0.073em, weight 500",
+    "h2": "clamp(32px, 4.2vw, 56px)/1.06/-0.045em, weight 500",
+    "lead": "clamp(17px, 2vw, 21px)/1.65",
+    "body": "16/1.6",
+    "small": "14/1.5",
+    "label": "11/1.4/0.17em mono, uppercase"
+  },
+  "motion": {
+    "ease": ["cubic-bezier(.22,1,.36,1)", "ease-in-out"],
+    "short": "200ms",
+    "long": "800ms",
+    "character": "calm, exact, slow ambient orbits"
+  },
+  "ui_rules": "No window chrome; hairline 1 px panels in the line colour on surface; 11 px mono uppercase labels; teal marks the active item and links on hover; amber only for stalls and approvals.",
+  "imagery": "Dark obsidian scenes lit teal to lime; one glowing object at a time (the mark, a run); no stock people.",
+  "look": { "tone": "dark (light theme available)", "temperature": "cool", "type": "sans", "corners": "soft", "density": "airy", "feel": ["exact", "trustworthy", "quietly technical"] },
+  "logo": {
+    "file": "public/prokalo-mark.svg",
+    "wordmark": "public/prokalo-wordmark.svg",
+    "min_height_px": 24,
+    "clear_space": "half the mark's height",
+    "versions": { "on_dark": "public/prokalo-wordmark.svg", "on_light": "public/prokalo-wordmark.svg with filter: invert(1)" }
+  },
+  "given": ["ground", "text", "accent-2", "palette", "gradients", "display-font", "text-font", "radius-control", "logo"],
+  "derived": ["surface", "surface-raised", "text-muted", "line", "accent", "on-accent", "danger", "radius", "radius-pill", "motion", "light theme"],
+  "notes": [
+    "accent is Ivory: the site's main button is an Ivory fill with Obsidian text (17.9 : 1).",
+    "Light theme: teal moved from #00856E to #007A65 (4.36 : 1 failed, now 5.03 : 1 on ground) for links and labels.",
+    "Light theme gradient text: emerald #00A86B -> #008F5A (3.94 : 1) and lime #5FA800 -> #4F8C00 (3.93 : 1) to pass 3 : 1 for display type.",
+    "Ice-cave look (uberdesigner alpha-project): the template keeps its structure and motion; colours, fonts and buttons come from this file. Its frame sequence is colour-graded towards teal in the shader, and its sample logo is covered by the Prokalo mark.",
+    "Text on the ice-cave scene sits over a darker shade at the bottom of the screen; the cave's brightness varies frame to frame, so this was checked by eye, not computed."
+  ]
+}
