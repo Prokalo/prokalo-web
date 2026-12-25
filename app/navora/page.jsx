@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import FactoryDiagram from '../../components/factory-diagram.jsx';
+import SignalBand from '../../components/signal-band.jsx';
 
 export const metadata = {title:'Navora — Software Factory',description:'Explore specification-driven AI software delivery with Navora.'};
 
@@ -34,17 +35,20 @@ const stages = [
 ];
 
 export default function Navora() {
-  return <main className="shell product-page">
-    <section className="navora-hero">
+  return <main className="product-page">
+    <SignalBand>
+    <div className="navora-hero">
       <div>
-        <p className="eyebrow">A PROKALO PROJECT</p>
+        <div className="sg-meta"><span>A PROKALO PROJECT</span><span className="sg-live"><i aria-hidden="true" />IN DEVELOPMENT</span></div>
         <h1>Navora<span className="gradient-text">.</span></h1>
         <h2>The software factory.</h2>
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
         <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>
       <div className="architecture"><div className="diagram-scroll" tabIndex={0} aria-label="Navora factory diagram, scrolls sideways on small screens"><FactoryDiagram/></div><p className="diagram-hint" aria-hidden="true">Swipe sideways to see the whole diagram</p></div>
-    </section>
+    </div>
+    </SignalBand>
+    <div className="shell">
     <section className="workflow-section">
       <p className="eyebrow">WORKFLOW</p><h2>From spec to reviewed work.</h2>
       <div className="workflow-grid">{stages.map(s=><article className="workflow-step" key={s.role}><span className="role">{s.role}</span><h3>{s.action}</h3><p>{s.desc}</p></article>)}</div>
@@ -64,5 +68,6 @@ export default function Navora() {
       <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry; the replay steps through a real recorded run from Navora's event ledger.</p></div>
       <div className="actions"><Link className="button primary" href="/navora/demo">Launch demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><Link className="button secondary" href="/navora/replay">Watch a real run</Link></div>
     </section>
+    </div>
   </main>
 }
