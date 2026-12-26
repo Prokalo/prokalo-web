@@ -172,3 +172,8 @@
 @media(max-width:500px){:root{--shell:calc(100% - 32px)}}
 /* The pixel ridge spans the same width as the page content */
 .sg-page-field{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
+/* Footer social icons */
+.footer-socials{display:flex;align-items:center;gap:6px}
+.footer-socials a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--radius-control);color:var(--muted);transition:color .2s,border-color .2s}
+.footer-socials a:hover,.footer-socials a:focus-visible{color:var(--teal);border-color:var(--teal)}
+.footer-socials svg{width:16px;height:16px}
