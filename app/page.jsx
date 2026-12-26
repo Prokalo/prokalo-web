@@ -11,7 +11,6 @@ const guarantees = [
 export default function Home() {
   return <main>
     <section className="sg-hero">
-      <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
         <div className="sg-hero-copy">
           <div className="sg-meta"><span>PROKALO / NAVORA</span><span className="sg-live"><i aria-hidden="true" />LEDGER LIVE</span></div>
@@ -44,7 +43,7 @@ export default function Home() {
           <p className="eyebrow">FOUNDER</p>
           <h2 id="founder-name">Elias Arellano Campos</h2>
           <p>Applied AI engineer and founder of Prokalo. I build agent workflows, retrieval and evaluation for teams that need to verify what AI does before they rely on it. Prokalo also builds applied AI for insurance operations.</p>
-          <p className="founder-links"><a href="https://linkedin.com/in/eliasarellanocampos">LinkedIn <span className="out-arrow" aria-hidden="true" /></a><a href="https://eliasarellano.dev">Portfolio <span className="out-arrow" aria-hidden="true" /></a><a href="https://github.com/E-techgod">GitHub <span className="out-arrow" aria-hidden="true" /></a></p>
+          <p className="founder-links"><a href="https://eliasarellano.dev">Portfolio <span className="out-arrow" aria-hidden="true" /></a><a href="https://www.linkedin.com/in/eliasarellanocampos/">LinkedIn <span className="out-arrow" aria-hidden="true" /></a><a href="https://github.com/E-techgod">GitHub <span className="out-arrow" aria-hidden="true" /></a></p>
         </div>
         <div className="founder-cta">
           <h3>Want to see Navora on your workflow?</h3>

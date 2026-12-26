@@ -4,6 +4,7 @@ import './globals.css';
 import './signal.css';
 import { Inter } from 'next/font/google';
 import SiteNav from '../components/site-nav';
+import FooterSocials from '../components/footer-socials.jsx';
 import SignalField from '../components/signal-field.jsx';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -39,6 +40,6 @@ export default function RootLayout({children}) {
       <SiteNav/>
     </div></header>
     {children}
-    <footer className="site-footer"><div className="shell footer-inner"><Link href="/" className="brand"><Image src="/prokalo-mark.svg" width={25} height={21} alt="" /> Prokalo</Link><span>Intelligence orchestrated.</span><a href="mailto:elias@prokalo.ai">Get in touch</a><a href="https://github.com/Prokalo">GitHub <span className="out-arrow" aria-hidden="true"/></a><span>© 2026 Prokalo</span></div></footer>
+    <footer className="site-footer"><div className="shell footer-inner"><Link href="/" className="brand"><Image src="/prokalo-mark.svg" width={25} height={21} alt="" /> Prokalo</Link><span>Intelligence orchestrated.</span><a href="mailto:elias@prokalo.ai">Get in touch</a><FooterSocials /><span>© 2026 Prokalo</span></div></footer>
   </body></html>
 }

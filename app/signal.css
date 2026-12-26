@@ -7,7 +7,7 @@
   --c-scan:rgba(11,21,18,.025);--c-new:rgba(0,122,101,.07);--c-shadow:0 24px 60px rgba(11,21,18,.10),0 0 0 1px rgba(0,122,101,.05) inset}
 .sg-hero{position:relative;overflow:hidden;isolation:isolate;border-bottom:0}
 .sg-field{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 45%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.3) 40%,#000 62%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0%,#000 45%,#000 100%) intersect,linear-gradient(90deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.3) 40%,#000 62%)}
-.sg-grid{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:calc(min(1180px,100% - 80px) / 12) 100%;background-position:calc((100% - min(1180px,100% - 80px)) / 2) 0;-webkit-mask:linear-gradient(180deg,#000 0%,#000 60%,transparent 100%);mask:linear-gradient(180deg,#000,#000 60%,transparent)}
+.sg-grid{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:calc(var(--shell) / 12) 100%;background-position:calc((100% - var(--shell)) / 2) 0;-webkit-mask:linear-gradient(180deg,#000 0%,#000 60%,transparent 100%);mask:linear-gradient(180deg,#000,#000 60%,transparent)}
 .sg-hero-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center;min-height:min(760px,calc(100svh - 77px));padding:72px 0 88px;position:relative}
 .sg-hero-inner::before,.sg-hero-inner::after{content:"+";position:absolute;font:400 14px/1 var(--mono);color:var(--muted);opacity:.6}
 .sg-hero-inner::before{left:-5px;top:24px}.sg-hero-inner::after{right:-5px;bottom:24px}
@@ -166,3 +166,17 @@
 .sg-page-field{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;z-index:-2;pointer-events:none;opacity:.32;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%) intersect,linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%)}
 [data-theme="light"] .sg-page-field{opacity:.3}
 @media(max-width:900px){.sg-page-field{opacity:.22;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 60%);mask:linear-gradient(180deg,transparent 0%,#000 60%)}}
+/* The footer's pixel seam spans the same width as the page content, so every edge lines up */
+.site-footer::before{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
+@media(max-width:800px){:root{--shell:calc(100% - 40px)}}
+@media(max-width:500px){:root{--shell:calc(100% - 32px)}}
+/* The pixel ridge spans the same width as the page content */
+.sg-page-field{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
+/* Footer social icons */
+.footer-socials{display:flex;align-items:center;gap:6px}
+.footer-socials a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--radius-control);color:var(--muted);transition:color .2s,border-color .2s}
+.footer-socials a:hover,.footer-socials a:focus-visible{color:var(--teal);border-color:var(--teal)}
+.footer-socials svg{width:16px;height:16px}
+/* Header: the glass bar stays edge to edge; its divider spans the content width like every other line */
+.site-header{border-bottom:0}
+.site-header::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
