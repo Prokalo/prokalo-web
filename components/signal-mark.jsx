@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 
 // The Prokalo bolt drawn in the same ordered-dither pixels as the signal field.
-// A bright pixel outline and a faint fill, held still so the run console is the one thing moving in the hero.
+// A pixel outline with an empty inside, held still so the run console is the one thing moving in the hero.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const CELL = 4;
 const BOLT = 'M291 84H578C640 84 682 127 682 189C682 253 637 301 576 301H445L571 188H339L278 301H415L161 552L246 370H125L291 84Z';
@@ -64,7 +64,8 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = y * w + x, k = i * 4, s = shape[i];
         if (!s) { d[k + 3] = 0; continue; }
-        const v = s === 2 ? 0.46 : 0.05;
+        if (s !== 2) { d[k + 3] = 0; continue; } // outline only, the inside stays empty
+        const v = 0.72; // denser than before, so the outline reads on its own
         if (v <= BAYER[(y & 3) * 4 + (x & 3)]) { d[k + 3] = 0; continue; }
         const g = Math.min(1, Math.max(0, (x - x0) / span));
         const c = palette.length ? (g < 0.5 ? mix(palette[0], palette[1], g * 2) : mix(palette[1], palette[2], (g - 0.5) * 2)) : [0, 191, 165];
