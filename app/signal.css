@@ -177,3 +177,6 @@
 .footer-socials a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--radius-control);color:var(--muted);transition:color .2s,border-color .2s}
 .footer-socials a:hover,.footer-socials a:focus-visible{color:var(--teal);border-color:var(--teal)}
 .footer-socials svg{width:16px;height:16px}
+/* Header: the glass bar stays edge to edge; its divider spans the content width like every other line */
+.site-header{border-bottom:0}
+.site-header::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
