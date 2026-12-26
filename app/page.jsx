@@ -11,7 +11,6 @@ const guarantees = [
 export default function Home() {
   return <main>
     <section className="sg-hero">
-      <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
         <div className="sg-hero-copy">
           <div className="sg-meta"><span>PROKALO / NAVORA</span><span className="sg-live"><i aria-hidden="true" />LEDGER LIVE</span></div>
