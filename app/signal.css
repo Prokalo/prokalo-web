@@ -166,3 +166,7 @@
 .sg-page-field{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;z-index:-2;pointer-events:none;opacity:.32;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%),linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 0%,#000 55%,#000 100%) intersect,linear-gradient(90deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.35) 40%,#000 70%)}
 [data-theme="light"] .sg-page-field{opacity:.3}
 @media(max-width:900px){.sg-page-field{opacity:.22;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 60%);mask:linear-gradient(180deg,transparent 0%,#000 60%)}}
+/* The footer's pixel seam spans the same width as the page content, so every edge lines up */
+.site-footer::before{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
+@media(max-width:800px){:root{--shell:calc(100% - 40px)}}
+@media(max-width:500px){:root{--shell:calc(100% - 32px)}}
