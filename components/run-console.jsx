@@ -4,9 +4,8 @@ import Link from 'next/link';
 import run from '../lib/navora-run.json';
 import { emitPulse } from '../lib/ledger-pulse.js';
 
-// Plays the real recorded Navora run, event by event, then starts again.
+// Plays the real recorded Navora run, event by event, once per page load, then rests on the finished run.
 const STRETCH = 2.6; // the run took 12.2 s; play it a little slower so it can be read
-const HOLD_MS = 5000;
 const ROWS = 9;
 const end = run.milestones.at(-1).t;
 const fmt = (n) => n.toLocaleString('en-US');
@@ -27,18 +26,16 @@ export default function RunConsole() {
   const lastSeq = useRef(0);
 
   useEffect(() => {
-    // Visitors who ask for less motion see the run play once per visit, then it rests on the finished run.
-    const playOnce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0, start = performance.now(), holdUntil = 0, visible = true;
+    // Every visitor sees the run play once; a refresh plays it again.
+    let raf = 0, start = performance.now(), visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.1 });
     io.observe(boxRef.current);
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       if (!visible) { start += 16; return; }
-      if (holdUntil) { if (now > holdUntil) { holdUntil = 0; start = now; lastSeq.current = 0; setT(0); } return; }
       const next = Math.min(end, (now - start) / 1000 / STRETCH);
       setT(next);
-      if (next >= end) { if (playOnce) { cancelAnimationFrame(raf); return; } holdUntil = now + HOLD_MS; }
+      if (next >= end) cancelAnimationFrame(raf);
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
