@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import SignalMark from '../components/signal-mark.jsx';
 import RunConsole from '../components/run-console.jsx';
 
 const guarantees = [
@@ -12,7 +11,6 @@ const guarantees = [
 export default function Home() {
   return <main>
     <section className="sg-hero">
-      <SignalMark className="sg-mark" cx={0.58} cy={0.5} size={0.92} />
       <div className="sg-grid" aria-hidden="true" />
       <div className="shell sg-hero-inner">
         <div className="sg-hero-copy">

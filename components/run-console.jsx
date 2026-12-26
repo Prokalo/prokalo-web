@@ -27,6 +27,8 @@ export default function RunConsole() {
   const lastSeq = useRef(0);
 
   useEffect(() => {
+    // Visitors who ask for less motion see the run play once per visit, then it rests on the finished run.
+    const playOnce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0, start = performance.now(), holdUntil = 0, visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.1 });
     io.observe(boxRef.current);
@@ -36,7 +38,7 @@ export default function RunConsole() {
       if (holdUntil) { if (now > holdUntil) { holdUntil = 0; start = now; lastSeq.current = 0; setT(0); } return; }
       const next = Math.min(end, (now - start) / 1000 / STRETCH);
       setT(next);
-      if (next >= end) holdUntil = now + HOLD_MS;
+      if (next >= end) { if (playOnce) { cancelAnimationFrame(raf); return; } holdUntil = now + HOLD_MS; }
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };

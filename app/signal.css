@@ -68,6 +68,7 @@
   .sg-field{-webkit-mask:linear-gradient(180deg,transparent 0%,#000 45%);mask:linear-gradient(180deg,transparent,#000 45%)}
   .sg-why{grid-template-columns:1fr;gap:28px;padding:56px 0}
 }
+@media(prefers-reduced-motion:reduce){.sg-live i,.sg-dot.live{animation:none!important}}
 @media(max-width:600px){
   .sg-console{font-size:12px}
   .sg-console-log li{grid-template-columns:48px minmax(0,1fr) auto;padding:5px 12px}
