@@ -170,3 +170,5 @@
 .site-footer::before{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
 @media(max-width:800px){:root{--shell:calc(100% - 40px)}}
 @media(max-width:500px){:root{--shell:calc(100% - 32px)}}
+/* The pixel ridge spans the same width as the page content */
+.sg-page-field{left:50%;right:auto;width:var(--shell);transform:translateX(-50%)}
