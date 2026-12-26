@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { onPulse } from '../lib/ledger-pulse.js';
 
 // The Prokalo bolt drawn in the same ordered-dither pixels as the signal field.
-// A bright pixel outline, a faint fill, a slow light sweep, and a flare each time the run console logs an event.
+// A pixel outline with an empty inside, held still so the run console is the one thing moving in the hero.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const CELL = 4;
 const BOLT = 'M291 84H578C640 84 682 127 682 189C682 253 637 301 576 301H445L571 188H339L278 301H415L161 552L246 370H125L291 84Z';
@@ -16,10 +15,8 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d', { alpha: true });
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, img = null, raf = 0, alive = true, last = 0, palette = [];
+    let w = 0, h = 0, img = null, palette = [];
     let shape = null, x0 = 0, x1 = 1, y0 = 0, y1 = 1;
-    const pulses = [];
 
     const readPalette = () => {
       const cs = getComputedStyle(canvas);
@@ -58,32 +55,19 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
       canvas.width = w; canvas.height = h;
       img = ctx.createImageData(w, h);
       readPalette(); rasterize();
-      draw(performance.now());
+      draw();
     };
 
-    const draw = (now) => {
+    const draw = () => {
       if (!img || !shape) return;
-      const t = reduced ? 0 : now / 1000, d = img.data;
-      for (let i = pulses.length - 1; i >= 0; i--) if (now - pulses[i].start > 2600) pulses.splice(i, 1);
-      let flare = 0;
-      for (const p of pulses) flare += Math.exp(-((now - p.start) / 1000) * 2.4) * p.strength * 0.18;
-      const span = Math.max(1, x1 - x0), tall = Math.max(1, y1 - y0);
-      const sweepAt = ((t * 0.16) % 1.6) - 0.3; // a diagonal sweep crosses the mark every 10 s
+      const d = img.data, span = Math.max(1, x1 - x0);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = y * w + x, k = i * 4, s = shape[i];
         if (!s) { d[k + 3] = 0; continue; }
-        const u = (x - x0) / span, vv = (y - y0) / tall;
-        const diag = u * 0.7 + vv * 0.3 - sweepAt;
-        const sweep = reduced ? 0 : Math.exp(-(diag * diag) / 0.004) * 0.32;
-        let v = s === 2 ? 0.46 : 0.05;
-        v += (sweep + flare) * (s === 2 ? 1 : 0.55);
-        for (const p of pulses) {
-          const age = (now - p.start) / 1000;
-          const ring = Math.hypot(x - p.x * w, (y - p.y * h) * 1.6) - age * 70;
-          v += Math.exp(-(ring * ring) / 50) * Math.max(0, 1 - age / 2.6) * p.strength * (s === 2 ? 0.7 : 0.4);
-        }
+        if (s !== 2) { d[k + 3] = 0; continue; } // outline only, the inside stays empty
+        const v = 0.72; // denser than before, so the outline reads on its own
         if (v <= BAYER[(y & 3) * 4 + (x & 3)]) { d[k + 3] = 0; continue; }
-        const g = Math.min(1, Math.max(0, u));
+        const g = Math.min(1, Math.max(0, (x - x0) / span));
         const c = palette.length ? (g < 0.5 ? mix(palette[0], palette[1], g * 2) : mix(palette[1], palette[2], (g - 0.5) * 2)) : [0, 191, 165];
         d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
         d[k + 3] = Math.min(255, 60 + v * 170);
@@ -91,25 +75,10 @@ export default function SignalMark({ className, cx = 0.5, cy = 0.5, size = 0.9 }
       ctx.putImageData(img, 0, 0);
     };
 
-    const loop = (now) => {
-      if (!alive) return;
-      raf = requestAnimationFrame(loop);
-      if (now - last < 33) return;
-      last = now;
-      draw(now);
-    };
-
     const ro = new ResizeObserver(resize); ro.observe(canvas);
-    const themeObserver = new MutationObserver(() => { readPalette(); draw(performance.now()); });
+    const themeObserver = new MutationObserver(() => { readPalette(); draw(); });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const off = onPulse(({ x = 0.7, y = 0.6, strength = 0.7 } = {}) => {
-      const r = canvas.getBoundingClientRect();
-      pulses.push({ x: (x - r.left) / r.width, y: (y - r.top) / r.height, strength, start: performance.now() });
-      if (pulses.length > 6) pulses.shift();
-      if (reduced) draw(performance.now());
-    });
-    if (!reduced) raf = requestAnimationFrame(loop);
-    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); themeObserver.disconnect(); off(); };
+    return () => { ro.disconnect(); themeObserver.disconnect(); };
   }, [cx, cy, size]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

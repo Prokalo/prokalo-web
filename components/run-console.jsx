@@ -23,14 +23,12 @@ const status = (shown) => {
 
 export default function RunConsole() {
   const [t, setT] = useState(0);
-  const [reduced, setReduced] = useState(false);
   const boxRef = useRef(null);
   const lastSeq = useRef(0);
 
   useEffect(() => {
-    const r = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReduced(r);
-    if (r) { setT(end); return; }
+    // Visitors who ask for less motion see the run play once per visit, then it rests on the finished run.
+    const playOnce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0, start = performance.now(), holdUntil = 0, visible = true;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.1 });
     io.observe(boxRef.current);
@@ -40,7 +38,7 @@ export default function RunConsole() {
       if (holdUntil) { if (now > holdUntil) { holdUntil = 0; start = now; lastSeq.current = 0; setT(0); } return; }
       const next = Math.min(end, (now - start) / 1000 / STRETCH);
       setT(next);
-      if (next >= end) holdUntil = now + HOLD_MS;
+      if (next >= end) { if (playOnce) { cancelAnimationFrame(raf); return; } holdUntil = now + HOLD_MS; }
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
@@ -49,11 +47,11 @@ export default function RunConsole() {
   const shown = run.milestones.filter((m) => m.t <= t);
   const newest = shown.at(-1);
   useEffect(() => {
-    if (!newest || newest.seq === lastSeq.current || reduced) return;
+    if (!newest || newest.seq === lastSeq.current) return;
     lastSeq.current = newest.seq;
     const r = boxRef.current?.getBoundingClientRect();
     if (r) emitPulse({ x: r.left + 24, y: r.top + r.height * 0.55, strength: tone(newest.type) === 'warn' ? 1.1 : tone(newest.type) === 'human' ? 0.95 : 0.6 });
-  }, [newest, reduced]);
+  }, [newest]);
 
   const [label, kind] = status(shown);
   const rows = shown.slice(-ROWS);

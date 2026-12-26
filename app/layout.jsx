@@ -4,6 +4,7 @@ import './globals.css';
 import './signal.css';
 import { Inter } from 'next/font/google';
 import SiteNav from '../components/site-nav';
+import SignalField from '../components/signal-field.jsx';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
@@ -29,6 +30,7 @@ export const metadata = {
 export default function RootLayout({children}) {
   return <html lang="en" suppressHydrationWarning><body className={inter.className}>
     <script dangerouslySetInnerHTML={{__html:`try{var t=localStorage.getItem('prokalo-theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`}}/>
+    <SignalField className="sg-page-field" />
     <header className="site-header"><div className="shell nav">
       <Link href="/" className="brand" aria-label="Prokalo home">
         <Image src="/prokalo-mark.svg" width={36} height={30} alt="" priority />

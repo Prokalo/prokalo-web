@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { onPulse } from '../lib/ledger-pulse.js';
 
-// An ordered-dither field: a slow ridge of light in Prokalo's palette that answers each ledger event with a pulse.
+// An ordered-dither field: a slow ridge of light in Prokalo's palette.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const CELL = 4; // CSS px per dither pixel
 
@@ -18,9 +17,8 @@ export default function SignalField({ className }) {
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d', { alpha: true });
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; // the field holds still for visitors who ask for less motion
     let w = 0, h = 0, img = null, raf = 0, alive = true, last = 0, palette = [];
-    const pulses = [];
 
     const readPalette = () => {
       const cs = getComputedStyle(canvas);
@@ -38,23 +36,15 @@ export default function SignalField({ className }) {
     const draw = (now) => {
       if (!img) return;
       const t = now / 1000, d = img.data;
-      for (let i = pulses.length - 1; i >= 0; i--) if (now - pulses[i].start > 2600) pulses.splice(i, 1);
       for (let x = 0; x < w; x++) {
         const nx = x / w;
-        const crest = h * (0.5 + 0.34 * ridge(nx * 2.2, reduced ? 0 : t)); // ridge height in dither rows
+        const crest = h * (0.5 + 0.34 * ridge(nx * 2.2, reduced ? 0 : t * 0.45)); // ridge height in dither rows
         for (let y = 0; y < h; y++) {
           const k = (y * w + x) * 4;
           const below = (y - crest) / (h - crest + 1);
           let v = 0;
           if (below > 0) v = 0.62 - below * 0.75; // brightest at the crest, thinning downward
           else v = Math.max(0, 0.2 + below * 5) * 0.3; // a faint haze above
-          // A pulse is a ring of light moving out from where the event happened.
-          for (const p of pulses) {
-            const age = (now - p.start) / 1000;
-            const dist = Math.hypot(x - p.x * w, (y - p.y * h) * 1.6);
-            const ring = dist - age * 70;
-            v += Math.exp(-(ring * ring) / 40) * Math.max(0, 1 - age / 2.6) * p.strength;
-          }
           const lit = v > BAYER[(y & 3) * 4 + (x & 3)];
           if (!lit) { d[k + 3] = 0; continue; }
           const band = below > 0 ? (below < 0.08 ? 2 : below < 0.35 ? 1 : 0) : 1;
@@ -77,15 +67,8 @@ export default function SignalField({ className }) {
     const ro = new ResizeObserver(resize); ro.observe(canvas);
     const themeObserver = new MutationObserver(() => { readPalette(); draw(performance.now()); });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const off = onPulse(({ x = 0.7, y = 0.6, strength = 0.7 } = {}) => {
-      const r = canvas.getBoundingClientRect();
-      // x and y arrive as page coordinates; turn them into fractions of the field.
-      pulses.push({ x: (x - r.left) / r.width, y: (y - r.top) / r.height, strength, start: performance.now() });
-      if (pulses.length > 6) pulses.shift();
-      if (reduced) draw(performance.now());
-    });
     if (!reduced) raf = requestAnimationFrame(loop);
-    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); themeObserver.disconnect(); off(); };
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); themeObserver.disconnect(); };
   }, []);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
