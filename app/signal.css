@@ -189,3 +189,11 @@
 /* The line under each page head runs at the content width, like the header line. */
 .sg-band{border-bottom:0}
 .sg-band::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
+/* Law of proximity: the source sits right under the figures it backs. */
+.status-numbers{margin-bottom:0!important}
+.status-numbers+.status-source{margin:12px 0 30px}
+/* Von Restorff effect: what still runs on mocks is marked apart from what works today. */
+.status-grid li::marker{color:var(--teal)}
+.status-grid>.status-mocked h3::before{color:var(--amber)}
+.status-grid>.status-mocked li::marker{color:var(--amber)}
+[data-theme="light"] .status-grid>.status-mocked h3::before,[data-theme="light"] .status-grid>.status-mocked li::marker{color:#9A6A00}

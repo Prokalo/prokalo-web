@@ -57,12 +57,12 @@ export default function Navora() {
       <p className="eyebrow">STATUS · DECEMBER 2026</p><h2>What's real today.</h2>
       <p className="status-lead">Navora is in development. The full workflow runs offline: models, delivery and every unsafe operation are mocked, so a passing run is not yet proof of production readiness.</p>
       <div className="status-numbers">{numbers.map(n=><div key={n.label}><strong>{n.value}</strong><span>{n.label}</span></div>)}</div>
+      <p className="status-source">Figures from the <a href="https://github.com/Prokalo/Navora/blob/main/docs/architecture/SPEC-002.10-CLOSEOUT.md">December 17 validation report <span className="out-arrow" aria-hidden="true"/></a></p>
       <div className="status-grid">
-        <article><h3>Working now</h3><ul>{realToday.map(t=><li key={t}>{t}</li>)}</ul></article>
-        <article><h3>Still mocked</h3><ul>{stillMocked.map(t=><li key={t}>{t}</li>)}</ul></article>
+        <article className="status-working"><h3>Working now</h3><ul>{realToday.map(t=><li key={t}>{t}</li>)}</ul></article>
+        <article className="status-mocked"><h3>Still mocked</h3><ul>{stillMocked.map(t=><li key={t}>{t}</li>)}</ul></article>
       </div>
       <p className="status-stack"><span>Built with</span>{stack.map(t=><code key={t}>{t}</code>)}</p>
-      <p className="status-source">Figures from the <a href="https://github.com/Prokalo/Navora/blob/main/docs/architecture/SPEC-002.10-CLOSEOUT.md">December 17 validation report <span className="out-arrow" aria-hidden="true"/></a></p>
     </section>
     <section className="demo-entry">
       <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry; the replay steps through a real recorded run from Navora's event ledger.</p></div>
