@@ -180,3 +180,5 @@
 /* Header: the glass bar stays edge to edge; its divider spans the content width like every other line */
 .site-header{border-bottom:0}
 .site-header::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
+/* Law of common region: grouped panels sit on a solid surface so each reads as one region over the pixel field. */
+.sg-cells,.workflow-grid,.status-numbers,.status-grid,.replay-stats{background:var(--bg)}
