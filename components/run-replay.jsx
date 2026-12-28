@@ -31,7 +31,7 @@ export default function RunReplay(){
     <div className="replay-head">
       <div>
         <Link href="/navora" className="eyebrow replay-kicker">NAVORA / REAL RUN</Link>
-        <h1>A real run, replayed<span className="gradient-text">.</span></h1>
+        <h1>A real run, replayed</h1>
         <p className="lead">This is Navora's own engine, recorded from its event ledger. One specification is planned into three child specs, an integration test fails, Navora diagnoses the cause, retries only the faulty part and waits for a person to approve the merge.</p>
         <p className="replay-honest">Recorded {run.recorded_at} from <code>{run.command}</code> at Navora commit <code>{run.navora_commit}</code>. Models, the repository, delivery and Telegram are mocked; the orchestration, ledger, gates, diagnosis and recovery are real.</p>
       </div>
