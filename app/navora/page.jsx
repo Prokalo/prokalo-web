@@ -40,7 +40,7 @@ export default function Navora() {
     <div className="navora-hero">
       <div>
         <div className="sg-meta"><span>A PROKALO PROJECT</span><span className="sg-live"><i aria-hidden="true" />IN DEVELOPMENT</span></div>
-        <h1>Navora<span className="gradient-text">.</span></h1>
+        <h1>Navora</h1>
         <h2>The software factory.</h2>
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
         <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
