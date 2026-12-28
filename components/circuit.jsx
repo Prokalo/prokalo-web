@@ -14,7 +14,7 @@ export const SECTORS = [
   {id:'S3',from:2/3,to:1},
 ];
 
-export default function Circuit({agents,tone,selected,onSelect}){
+export default function Circuit({agents,tone,selected,onSelect,sectors=[]}){
   const pathRef=useRef(null);
   const svgRef=useRef(null);
   const [len,setLen]=useState(0);
@@ -47,6 +47,7 @@ export default function Circuit({agents,tone,selected,onSelect}){
   return <svg ref={svgRef} className="gp-circuit" viewBox="0 0 960 500" role="img" aria-label="Race circuit: each agent is a car, and one lap is its assigned work">
     <path d={TRACK_PATH} className="gp-circuit-kerb"/>
     <path d={TRACK_PATH} className="gp-circuit-road" ref={pathRef}/>
+    {len>0&&SECTORS.map((s,i)=>sectors[i]?.status&&<path key={s.id} d={TRACK_PATH} className={'gp-circuit-sector-tint sector-'+sectors[i].status} strokeDasharray={`${len/3} ${len}`} strokeDashoffset={-len*s.from}/>)}
     <path d={TUNNEL_PATH} className="gp-circuit-tunnel"/>
     <path d={TRACK_PATH} className="gp-circuit-line"/>
     <text x="676" y="128" className="gp-circuit-label">COVERED SECTION</text>

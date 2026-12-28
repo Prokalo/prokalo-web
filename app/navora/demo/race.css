@@ -151,7 +151,7 @@
 @keyframes gp-stall{to{opacity:.2}}
 /* Timing tower */
 .gp-tower{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-.gp-tower li{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 70px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+.gp-tower li{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 40px 64px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
 .gp-tower li:first-child{border-top:0}
 .gp-tower li.inspected{background:var(--surface-raised)}
 .gp-pos{font:600 13px ui-monospace,monospace;color:var(--muted);text-align:center}
@@ -166,7 +166,7 @@
 .gp-lap>i>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--emerald),var(--lime));transition:width .35s ease}
 .gp-gap{font:500 11px ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap}
 @media(max-width:1000px){.gp-race{grid-template-columns:1fr}}
-@media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:18px minmax(0,1fr) 52px 58px;gap:8px;padding:8px 10px}.gp-circuit-label{display:none}}
+@media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:18px minmax(0,1fr) 46px 34px 54px;gap:7px;padding:8px 10px}.gp-circuit-label{display:none}}
 @media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-stall{animation:none}.gp-lap>i>i{transition:none}}
 [data-theme="light"] .gp-circuit-tunnel{opacity:.7}
 /* Telemetry strip for the selected agent */
@@ -176,7 +176,6 @@
 .gp-telemetry{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 .gp-sector{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-left:1px solid var(--line);border-top:2px solid transparent;min-width:0}
 .gp-sector:first-child{border-left:0}
-.gp-sector.s1{border-top-color:var(--teal)}.gp-sector.s2{border-top-color:var(--emerald)}.gp-sector.s3{border-top-color:var(--lime)}
 .gp-sector.live{background:var(--surface-raised)}
 .gp-sector span{font:600 10px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted)}
 .gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
@@ -190,3 +189,17 @@
 .gp-legend{list-style:none;margin:6px 4px 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
 .gp-legend li{display:flex;align-items:center;gap:6px}
 .gp-legend .gp-dot{grid-row:auto}
+
+/* Sector colors: purple fastest of anyone, green its own best, yellow slower than its best. */
+:root{--sector-purple:#B26BFF;--sector-green:#2BD96B;--sector-yellow:#FFD23F}
+[data-theme="light"]{--sector-purple:#8B3FD9;--sector-green:#12A150;--sector-yellow:#C99A00}
+.sector-purple{--sector:var(--sector-purple)}.sector-green{--sector:var(--sector-green)}.sector-yellow{--sector:var(--sector-yellow)}
+.gp-sector[class*="sector-"]{border-top-color:var(--sector)}
+.gp-sector[class*="sector-"] strong{color:var(--sector)}
+.gp-sector.live{border-top-color:var(--muted)}
+.gp-minisectors{display:flex;gap:3px}
+.gp-minisectors i{flex:1;height:6px;border-radius:2px;background:var(--line)}
+.gp-minisectors i[class]{background:var(--sector)}
+.gp-circuit-sector-tint{fill:none;stroke:var(--sector);stroke-width:26;opacity:.28;stroke-linecap:butt}
+.gp-legends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
+.gp-sector-key{width:14px;height:6px;border-radius:2px;background:var(--sector)}
