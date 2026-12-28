@@ -137,7 +137,7 @@
 .replay-log code{border-color:var(--c-line)}
 
 /* Demo: heading in the band, telemetry and team tabs as grid cells */
-.gp-band .sg-band-inner{width:min(1660px,calc(100% - 72px))}
+.gp-band .sg-band-inner{width:var(--shell)}
 .gp-band .gp-heading{padding:48px 0 40px;margin-bottom:0}
 .gp-page .grand-prix{padding-top:22px}
 .gp-dashboard{border-radius:var(--radius)!important}
@@ -147,7 +147,7 @@
 .gp-team-tab:first-child{border-left:0!important}
 .gp-team-tab.selected{background:var(--surface)!important;box-shadow:inset 0 -2px 0 var(--teal)}
 .gp-team,.gp-detail article{border-radius:var(--radius)!important}
-@media(max-width:800px){.gp-band .sg-band-inner{width:calc(100% - 40px)}}
+
 @media(max-width:600px){.gp-team-tab:nth-child(odd){border-left:0!important}.gp-team-tab:nth-child(n+3){border-top:1px solid var(--line)!important}}
 
 /* 404 */
@@ -180,3 +180,22 @@
 /* Header: the glass bar stays edge to edge; its divider spans the content width like every other line */
 .site-header{border-bottom:0}
 .site-header::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
+/* Law of common region: grouped panels sit on a solid surface so each reads as one region over the pixel field. */
+.sg-cells,.workflow-grid,.status-numbers,.status-grid,.replay-stats{background:var(--bg)}
+/* Law of common region: the demo shares the same content width as the header, footer and every other page. */
+.gp-page .grand-prix{width:var(--shell)}
+/* Law of proximity: the five factory stages read as one row, not three plus two. */
+.gp-page .gp-agent-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* The line under each page head runs at the content width, like the header line. */
+.sg-band{border-bottom:0}
+.sg-band::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
+/* Law of proximity: the source sits right under the figures it backs. */
+.status-numbers{margin-bottom:0!important}
+.status-numbers+.status-source{margin:12px 0 30px}
+/* Von Restorff effect: what still runs on mocks is marked apart from what works today. */
+.status-grid li::marker{color:var(--teal)}
+.status-grid>.status-mocked h3::before{color:var(--amber)}
+.status-grid>.status-mocked li::marker{color:var(--amber)}
+[data-theme="light"] .status-grid>.status-mocked h3::before,[data-theme="light"] .status-grid>.status-mocked li::marker{color:#9A6A00}
+/* Law of closure: two opposite corner marks let every page head read as a framed area, as on the home page, without drawing a full box. */
+.sg-band-inner::after{content:"+";position:absolute;right:-5px;bottom:20px;font:400 14px/1 var(--mono);color:var(--muted);opacity:.6}
