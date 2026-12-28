@@ -197,3 +197,5 @@
 .status-grid>.status-mocked h3::before{color:var(--amber)}
 .status-grid>.status-mocked li::marker{color:var(--amber)}
 [data-theme="light"] .status-grid>.status-mocked h3::before,[data-theme="light"] .status-grid>.status-mocked li::marker{color:#9A6A00}
+/* Law of closure: two opposite corner marks let every page head read as a framed area, as on the home page, without drawing a full box. */
+.sg-band-inner::after{content:"+";position:absolute;right:-5px;bottom:20px;font:400 14px/1 var(--mono);color:var(--muted);opacity:.6}
