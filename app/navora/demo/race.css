@@ -44,41 +44,11 @@
 .gp-team-score strong{font:600 25px/1.2 ui-monospace,monospace}
 .gp-team-score span{color:var(--muted);font-size:11px}
 .gp-team-progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:19px}
-.gp-track-header,.gp-lane{display:grid;grid-template-columns:minmax(110px,145px) minmax(0,1fr) 112px;align-items:center;gap:16px}
-.gp-track-header{margin-bottom:7px;font:500 10px/1.3 ui-monospace,monospace;letter-spacing:.12em;color:var(--muted)}
-.gp-track-header>div{display:flex;justify-content:space-between;align-items:center}
-.gp-track-header>span:last-child{text-align:right}
-.gp-track-header>div>span:last-child{display:flex;align-items:center;gap:6px}
-.gp-flag,.gp-finish{background-color:var(--ivory);background-image:conic-gradient(#27322d 25%,var(--ivory) 0 50%,#27322d 0 75%,var(--ivory) 0);background-size:10px 10px}
-.gp-flag{display:inline-block;width:12px;height:10px;background-size:6px 6px}
-.gp-lanes{display:grid;gap:7px}
-.gp-lane{min-height:39px}
 .gp-agent-label{border:0;background:none;padding:2px 0;color:inherit;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .gp-agent-label strong{font-size:14px;font-weight:500;line-height:1.2}
 .gp-agent-label:hover strong,.gp-agent-label[aria-pressed=true] strong{color:var(--emerald)}
 .gp-agent-label span{font-size:12px;line-height:1.2;color:var(--muted)}
 .gp-agent-label span.teal{color:#70eacb}.gp-agent-label span.lime{color:var(--lime)}.gp-agent-label span.ivory{color:var(--ivory)}.gp-agent-label span.amber{color:var(--race-amber)}.gp-agent-label span.emerald{color:var(--emerald)}
-.gp-track{height:40px;position:relative;background:var(--race-road);border-bottom:1px dashed #506159;border-radius:4px 0 0 4px;overflow:hidden;--car-width:45px}
-.gp-road{position:absolute;inset:0 10px 0 0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 8px),#83978c12 25%);opacity:.95}
-.gp-finish{position:absolute;right:0;top:0;bottom:0;width:10px;background-size:10px 10px}
-.gp-car-course{position:absolute;inset:0 12px 0 2px;display:flex;align-items:center}
-.gp-car-course .race-car{position:absolute;top:50%;margin-top:-11px;width:var(--car-width);height:22px;isolation:isolate;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--car-color),transparent 35%));transition:left .35s ease,transform .35s ease;--car-color:var(--teal)}
-.race-car.lime{--car-color:var(--lime)}.race-car.ivory{--car-color:var(--ivory)}.race-car.emerald{--car-color:var(--emerald)}.race-car.amber{--car-color:var(--race-amber)}
-.race-car.queued{opacity:.87;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--car-color),transparent 55%))}
-.race-car i{position:absolute;display:block}
-.wheel{width:23%;height:25%;background:#050907;border:1px solid #455950;border-radius:2px;z-index:3}
-.wheel-rear-top{top:1%;left:10%}.wheel-rear-bottom{bottom:1%;left:10%}
-.wheel-front-top{top:4%;left:67%;width:19%}.wheel-front-bottom{bottom:4%;left:67%;width:19%}
-.car-body{left:5%;right:5%;top:25%;bottom:25%;background:var(--car-color);clip-path:polygon(0 10%,28% 0,45% 14%,57% 39%,86% 38%,100% 19%,100% 81%,86% 62%,57% 61%,45% 86%,28% 100%,0 90%);z-index:1}
-.rear-wing{left:0;top:17%;width:9%;height:66%;border-radius:1px;background:var(--car-color);z-index:2}
-.front-wing{right:0;top:14%;width:10%;height:72%;border-radius:1px;background:var(--car-color);z-index:2}
-.car-cockpit{left:30%;top:32%;width:20%;height:36%;background:#102019;border-radius:50%;z-index:4;box-shadow:inset 1px 0 #ffffff1a}
-.car-stall{right:28%;top:-5px;color:var(--bg);background:var(--race-amber);border-radius:50%;font:bold 10px/12px Arial;width:12px;height:12px;text-align:center;z-index:5}
-.gp-track.amber{border-color:#987043}
-.gp-track.amber .gp-road{background:repeating-linear-gradient(135deg,#ffca7d07 0 9px,#ffca7d14 9px 18px)}
-.gp-agent-progress{text-align:right;display:flex;flex-direction:column;gap:3px;line-height:1.2}
-.gp-agent-progress strong{font:500 16px/1.1 ui-monospace,monospace}
-.gp-agent-progress span{font:400 10px/1.2 ui-monospace,monospace;color:var(--muted);white-space:nowrap}
 .gp-gate{display:flex;align-items:center;gap:14px;margin-top:18px}
 .gp-gate .button{min-height:42px;padding:9px 17px;white-space:nowrap}
 .gp-gate .button.primary{background:var(--emerald);color:var(--bg)}
@@ -104,7 +74,6 @@
   .gp-race-state{display:none}
   .gp-stat:last-of-type{border-right:0}
   .gp-stat{padding:0 12px}
-  .gp-track-header,.gp-lane{grid-template-columns:112px minmax(0,1fr) 94px;gap:12px}
 }
 @media(max-width:600px){
   .grand-prix{width:calc(100% - 26px);padding-top:23px}
@@ -131,30 +100,17 @@
   .gp-team-score strong{font-size:21px}
   .gp-team-score span{font-size:10px}
   .gp-team-progress{margin-bottom:14px}
-  .gp-track-header,.gp-lane{grid-template-columns:82px minmax(0,1fr) 40px;gap:7px}
-  .gp-track-header{font-size:9px;letter-spacing:.04em}
-  .gp-track-header>span:last-child{font-size:8px}
-  .gp-flag{width:9px;height:9px}
-  .gp-track{height:33px;--car-width:31px}
-  .gp-car-course .race-car{height:17px;margin-top:-8.5px}
   .gp-agent-label strong{font-size:12px}
   .gp-agent-label span{font-size:10px}
-  .gp-agent-progress strong{font-size:13px}
-  .gp-agent-progress span{display:none}
-  .gp-lanes{gap:6px}
   .gp-gate{flex-direction:column;align-items:flex-start;gap:7px}
   .gp-detail{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){.gp-car-course .race-car,.gp-team-progress i,.gp-tab-progress i{transition:none}}
+@media(prefers-reduced-motion:reduce){.gp-team-progress i,.gp-tab-progress i{transition:none}}
 
 /* Light theme demo */
 [data-theme="light"] .grand-prix{--race-road:#E3ECE6;--race-outline:#C4D2C9;--race-muted:#52635B;--race-amber:#9A6A00}
 [data-theme="light"] .gp-team-tab.selected{background:#E2F3EA}
-[data-theme="light"] .gp-track{border-bottom-color:#A9BDB1}
-[data-theme="light"] .gp-flag,[data-theme="light"] .gp-finish{background-color:#FFFFFF;background-image:conic-gradient(#33413A 25%,#FFFFFF 0 50%,#33413A 0 75%,#FFFFFF 0)}
 [data-theme="light"] .gp-agent-label span.teal{color:#00856E}
-[data-theme="light"] .car-cockpit{background:#DCE8E0}
-[data-theme="light"] .gp-track.amber{border-color:#C9A44E}
 
 .gp-checkpoint{border:1px solid var(--race-amber);background:var(--surface);border-radius:14px;padding:22px 24px;margin-bottom:14px}
 .gp-checkpoint h2{font-size:24px;letter-spacing:-.03em;margin:0 0 8px}
