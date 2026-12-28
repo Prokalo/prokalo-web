@@ -1,12 +1,13 @@
 'use client';
 import {useLayoutEffect,useRef,useState} from 'react';
 
-// An original street-circuit layout drawn for the demo: a long curved front straight,
-// a fast sweeper, a chicane, a covered section, a second chicane and a tight hairpin.
+// An original harbor street-circuit layout drawn for the demo, not traced from any real track:
+// a long diagonal climb, a sweep over the top, a narrow harbor run, a tight hairpin at the far end,
+// and a return along the water through a covered section.
 // One lap is one agent's assigned work: 0% on the start line, 100% back across it.
-export const TRACK_PATH = 'M180 432 C330 436 500 444 640 440 C740 437 812 420 852 376 C892 332 898 278 868 240 L846 212 C828 190 836 160 864 148 C904 132 922 102 902 76 C882 52 834 56 784 70 L700 92 L568 124 C526 134 498 114 508 88 C516 64 490 48 458 58 L304 108 C238 132 158 122 122 92 C98 70 62 78 62 112 C62 150 110 162 152 176 C224 200 262 250 234 300 C208 342 124 350 112 390 C102 424 140 431 180 432 Z';
-// The covered section, drawn as its own stretch of the same line.
-const TUNNEL_PATH = 'M784 70 L700 92 L568 124';
+export const TRACK_PATH = 'M110 420 C150 360 300 160 380 90 C410 62 462 54 480 84 C520 140 590 196 650 206 C700 214 718 186 760 184 L846 182 C912 182 918 262 856 266 C780 272 708 304 640 304 C566 304 516 262 492 214 C476 182 460 150 436 132 C376 196 214 372 172 442 C156 470 96 462 110 420 Z';
+// The covered section, as a share of the lap.
+const TUNNEL = {from:.55,to:.64};
 // Three sectors, each a third of the lap.
 export const SECTORS = [
   {id:'S1',from:0,to:1/3},
@@ -33,7 +34,7 @@ export default function Circuit({agents,tone,selected,onSelect,sectors=[]}){
   const cars=len?agents.map((a,i)=>{
     // Finished agents park in a row inside the front straight.
     const f=finished.indexOf(a);
-    if(f>=0)return {a,x:236+f*22*scale,y:398};
+    if(f>=0){const per=Math.max(1,Math.floor(360/(22*scale)));return {a,x:540+(f%per)*22*scale,y:400+Math.floor(f/per)*22*scale}}
     // Agents not yet started wait on a two-wide grid behind the start line.
     const q=queued.indexOf(a);
     const d=q>=0?-(14+Math.floor(q/2)*24*scale):len*Math.min(a.progress,100)/100;
@@ -48,17 +49,18 @@ export default function Circuit({agents,tone,selected,onSelect,sectors=[]}){
     <path d={TRACK_PATH} className="gp-circuit-kerb"/>
     <path d={TRACK_PATH} className="gp-circuit-road" ref={pathRef}/>
     {len>0&&SECTORS.map((s,i)=>sectors[i]?.status&&<path key={s.id} d={TRACK_PATH} className={'gp-circuit-sector-tint sector-'+sectors[i].status} strokeDasharray={`${len/3} ${len}`} strokeDashoffset={-len*s.from}/>)}
-    <path d={TUNNEL_PATH} className="gp-circuit-tunnel"/>
+    {len>0&&<path d={TRACK_PATH} className="gp-circuit-tunnel" strokeDasharray={`${len*(TUNNEL.to-TUNNEL.from)} ${len}`} strokeDashoffset={-len*TUNNEL.from}/>}
     <path d={TRACK_PATH} className="gp-circuit-line"/>
-    <text x="676" y="128" className="gp-circuit-label">COVERED SECTION</text>
-    <text x="40" y="66" className="gp-circuit-label">HAIRPIN</text>
-    <text x="350" y="474" className="gp-circuit-label">FRONT STRAIGHT</text>
-    {finished.length>0&&<text x="226" y="378" className="gp-circuit-label">FINISHED</text>}
-    <g className="gp-circuit-start" transform="translate(180 432)"><rect x="-3" y="-16" width="6" height="32"/></g>
+    <text x="640" y="345" className="gp-circuit-label">COVERED SECTION</text>
+    <text x="840" y="306" className="gp-circuit-label">HAIRPIN</text>
+    <text x="690" y="156" className="gp-circuit-label">HARBOR RUN</text>
+    <text x="118" y="250" className="gp-circuit-label">CLIMB</text>
+    {finished.length>0&&<text x="540" y="380" className="gp-circuit-label">FINISHED</text>}
+    <g className="gp-circuit-start" transform="translate(110 420) rotate(36)"><rect x="-16" y="-3" width="32" height="6"/></g>
     {sectorMarks.map(s=><g key={s.id} className={'gp-circuit-sector '+s.id.toLowerCase()}>
       <circle cx={s.pt[0]} cy={s.pt[1]} r="5"/><text x={s.pt[0]+12} y={s.pt[1]-10}>{s.id}</text>
     </g>)}
-    <text x="196" y="410" className="gp-circuit-sector-start">S1</text>
+    <text x="136" y="430" className="gp-circuit-sector-start">S1</text>
     {ordered.map(({a,x,y})=><g key={a.id} className={'gp-circuit-car '+tone(a)+(a.stage==='Stalled'?' stalled':'')+(a.id===selected?' selected':'')+(a.stage==='Queued'?' queued':'')} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(2)})`} onClick={()=>onSelect(a.id)} aria-hidden="true">
       {a.id===selected&&<circle r="15" className="gp-circuit-ring"/>}
       <circle r="9"/>

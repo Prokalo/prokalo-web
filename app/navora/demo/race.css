@@ -200,6 +200,6 @@
 .gp-minisectors{display:flex;gap:3px}
 .gp-minisectors i{flex:1;height:6px;border-radius:2px;background:var(--line)}
 .gp-minisectors i[class]{background:var(--sector)}
-.gp-circuit-sector-tint{fill:none;stroke:var(--sector);stroke-width:26;opacity:.28;stroke-linecap:butt}
+.gp-circuit-sector-tint{fill:none;stroke:var(--sector);stroke-width:26;opacity:.2;stroke-linecap:butt}
 .gp-legends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px}
 .gp-sector-key{width:14px;height:6px;border-radius:2px;background:var(--sector)}
