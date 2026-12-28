@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {getSnapshot,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
 import SignalBand from './signal-band.jsx';
+import Circuit from './circuit.jsx';
 import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
@@ -15,13 +16,12 @@ function getTone(agent){
   return 'teal';
 }
 
-function RaceCar({agent}){
-  return <div className={'race-car '+getTone(agent)+(agent.stage==='Queued'?' queued':'')} style={{left:agent.progress+'%',transform:`translateX(-${agent.progress}%)`}} aria-hidden="true">
-    <i className="wheel wheel-rear-top"/><i className="wheel wheel-rear-bottom"/>
-    <i className="wheel wheel-front-top"/><i className="wheel wheel-front-bottom"/>
-    <i className="rear-wing"/><i className="car-body"/><i className="car-cockpit"/><i className="front-wing"/>
-    {agent.stage==='Stalled'&&<i className="car-stall">!</i>}
-  </div>;
+// Timing tower: agents in order of progress, each with its gap to the leader in seconds at the leader's pace.
+function standings(agents){
+  const order=[...agents].sort((a,b)=>b.progress-a.progress||a.elapsed-b.elapsed);
+  const lead=order.find(a=>a.stage!=='Finished'&&a.stage!=='Queued');
+  const pace=lead&&lead.elapsed>0?lead.progress/lead.elapsed:0;
+  return order.map((a,i)=>({a,pos:i+1,gap:a.stage==='Finished'?'Finished':a.stage==='Queued'?'On grid':a===lead?'Leader':pace?'+'+((lead.progress-a.progress)/pace).toFixed(1)+'s':'—'}));
 }
 
 export default function Demo(){
@@ -94,15 +94,16 @@ export default function Demo(){
     <section className="gp-team" aria-label={'Specification '+team.id+' execution team'}>
       <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
-      <div className="gp-track-header"><span/><div><span>START</span><span>FINISH <i className="gp-flag"/></span></div><span>PROGRESS</span></div>
-      <div className="gp-lanes">
-        {team.agents.map(a=><div key={a.id} className={'gp-lane'+(selectedAgent===a.id?' inspected':'')}>
-          <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
-          <div className={'gp-track '+getTone(a)} role="progressbar" aria-label={a.role+' progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress}>
-            <div className="gp-road"/><div className="gp-car-course"><RaceCar agent={a}/></div><div className="gp-finish" aria-hidden="true"/>
-          </div>
-          <div className="gp-agent-progress"><strong>{a.progress}%</strong><span>{fmt(a.tokens)} t · {formatTime(a.elapsed)}</span></div>
-        </div>)}
+      <div className="gp-race">
+        <div className="gp-circuit-wrap"><Circuit agents={team.agents} tone={getTone} selected={selectedAgent} onSelect={setSelectedAgent}/></div>
+        <ol className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
+          {standings(team.agents).map(({a,pos,gap})=><li key={a.id} className={selectedAgent===a.id?'inspected':''}>
+            <span className="gp-pos">{pos}</span>
+            <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><i className={'gp-dot '+getTone(a)} aria-hidden="true"/><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
+            <span className="gp-lap" role="progressbar" aria-label={a.role+' progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress}><b>{a.progress}%</b><i><i style={{width:a.progress+'%'}}/></i></span>
+            <span className="gp-gap">{gap}</span>
+          </li>)}
+        </ol>
       </div>
       <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?`All ${team.agents.length} agents finished. Awaiting human approval.`:`Merge is locked until all ${team.agents.length} agents finish.`}</span></div>
     </section>

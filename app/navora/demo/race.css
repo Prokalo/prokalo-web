@@ -172,3 +172,48 @@
 .gp-checkpoint-option .button{width:100%}
 @media(max-width:700px){.gp-checkpoint-options{grid-template-columns:1fr}}
 .gp-note a{color:var(--teal);font-weight:600}
+
+/* Circuit view: each agent is a car on an original street circuit; one lap is its assigned work. */
+.gp-race{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:18px;align-items:start}
+.gp-circuit-wrap{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;position:relative}
+.gp-circuit{display:block;width:100%;height:auto;overflow:visible}
+.gp-circuit-kerb{fill:none;stroke:var(--race-outline);stroke-width:34;stroke-linejoin:round;stroke-linecap:round}
+.gp-circuit-road{fill:none;stroke:var(--race-road);stroke-width:26;stroke-linejoin:round;stroke-linecap:round}
+.gp-circuit-tunnel{fill:none;stroke:var(--bg);stroke-width:40;stroke-linecap:round;opacity:.55;stroke-dasharray:3 7}
+.gp-circuit-line{fill:none;stroke:var(--race-muted);stroke-width:1;stroke-dasharray:6 10;opacity:.35}
+.gp-circuit-label{font:500 10px ui-monospace,monospace;letter-spacing:.14em;fill:var(--muted);opacity:.75}
+.gp-circuit-start rect{fill:var(--ivory)}
+.gp-circuit-sector circle{stroke:var(--bg);stroke-width:2}
+.gp-circuit-sector text,.gp-circuit-sector-start{font:600 11px ui-monospace,monospace;letter-spacing:.08em}
+.gp-circuit-sector.s2 circle{fill:var(--emerald)}.gp-circuit-sector.s2 text{fill:var(--emerald)}
+.gp-circuit-sector.s3 circle{fill:var(--lime)}.gp-circuit-sector.s3 text{fill:var(--lime)}
+.gp-circuit-sector-start{fill:var(--teal)}
+.gp-circuit-car{cursor:pointer;transition:transform .35s ease;--car-color:var(--teal)}
+.gp-circuit-car.lime{--car-color:var(--lime)}.gp-circuit-car.ivory{--car-color:var(--ivory)}.gp-circuit-car.emerald{--car-color:var(--emerald)}.gp-circuit-car.amber{--car-color:var(--race-amber)}
+.gp-circuit-car circle{fill:var(--car-color);stroke:var(--bg);stroke-width:2;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--car-color),transparent 40%))}
+.gp-circuit-car.queued circle{opacity:.8;filter:none}
+.gp-circuit-car text{font:700 8px ui-monospace,monospace;fill:var(--bg);text-anchor:middle;pointer-events:none}
+.gp-circuit-car .gp-circuit-ring{fill:none;stroke:var(--car-color);stroke-width:1.5;stroke-dasharray:3 3;filter:none}
+.gp-circuit-car.amber circle:not(.gp-circuit-ring){animation:gp-stall 1s ease-in-out infinite alternate}
+@keyframes gp-stall{to{opacity:.45}}
+/* Timing tower */
+.gp-tower{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.gp-tower li{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 70px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+.gp-tower li:first-child{border-top:0}
+.gp-tower li.inspected{background:var(--surface-raised)}
+.gp-pos{font:600 13px ui-monospace,monospace;color:var(--muted);text-align:center}
+.gp-tower .gp-agent-label{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;background:none;border:0;padding:0;min-width:0;color:inherit;cursor:pointer}
+.gp-tower .gp-agent-label strong{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-tower .gp-agent-label span{grid-column:2;font-size:11px;color:var(--muted)}
+.gp-tower .gp-agent-label[aria-pressed="true"] strong{color:var(--emerald)}
+.gp-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);grid-row:1/3}
+.gp-dot.lime{background:var(--lime)}.gp-dot.ivory{background:var(--ivory)}.gp-dot.emerald{background:var(--emerald)}.gp-dot.amber{background:var(--race-amber)}
+.gp-lap{display:flex;flex-direction:column;gap:4px}
+.gp-lap b{font:600 12px ui-monospace,monospace;text-align:right}
+.gp-lap>i{display:block;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.gp-lap>i>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--emerald),var(--lime));transition:width .35s ease}
+.gp-gap{font:500 11px ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap}
+@media(max-width:1000px){.gp-race{grid-template-columns:1fr}}
+@media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:18px minmax(0,1fr) 52px 58px;gap:8px;padding:8px 10px}.gp-circuit-label{display:none}}
+@media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-car.amber circle{animation:none}.gp-lap>i>i{transition:none}}
+[data-theme="light"] .gp-circuit-tunnel{opacity:.7}
