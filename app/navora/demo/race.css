@@ -141,17 +141,14 @@
 .gp-circuit-start rect{fill:var(--ivory)}
 .gp-circuit-sector circle{stroke:var(--bg);stroke-width:2}
 .gp-circuit-sector text,.gp-circuit-sector-start{font:600 11px ui-monospace,monospace;letter-spacing:.08em}
-.gp-circuit-sector.s2 circle{fill:var(--emerald)}.gp-circuit-sector.s2 text{fill:var(--emerald)}
-.gp-circuit-sector.s3 circle{fill:var(--lime)}.gp-circuit-sector.s3 text{fill:var(--lime)}
-.gp-circuit-sector-start{fill:var(--teal)}
-.gp-circuit-car{cursor:pointer;transition:transform .35s ease;--car-color:var(--teal)}
-.gp-circuit-car.lime{--car-color:var(--lime)}.gp-circuit-car.ivory{--car-color:var(--ivory)}.gp-circuit-car.emerald{--car-color:var(--emerald)}.gp-circuit-car.amber{--car-color:var(--race-amber)}
+.gp-circuit-sector circle{fill:var(--ivory)}.gp-circuit-sector text,.gp-circuit-sector-start{fill:var(--ivory)}
+.gp-circuit-car{cursor:pointer;transition:transform .35s ease}
 .gp-circuit-car circle{fill:var(--car-color);stroke:var(--bg);stroke-width:2;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--car-color),transparent 40%))}
 .gp-circuit-car.queued circle{opacity:.8;filter:none}
 .gp-circuit-car text{font:700 8px ui-monospace,monospace;fill:var(--bg);text-anchor:middle;pointer-events:none}
 .gp-circuit-car .gp-circuit-ring{fill:none;stroke:var(--car-color);stroke-width:1.5;stroke-dasharray:3 3;filter:none}
-.gp-circuit-car.amber circle:not(.gp-circuit-ring){animation:gp-stall 1s ease-in-out infinite alternate}
-@keyframes gp-stall{to{opacity:.45}}
+.gp-circuit-car .gp-circuit-stall{fill:none;stroke:#FF4D4D;stroke-width:2;filter:none;animation:gp-stall 1s ease-in-out infinite alternate}
+@keyframes gp-stall{to{opacity:.2}}
 /* Timing tower */
 .gp-tower{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 .gp-tower li{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 70px;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
@@ -162,8 +159,7 @@
 .gp-tower .gp-agent-label strong{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-tower .gp-agent-label span{grid-column:2;font-size:11px;color:var(--muted)}
 .gp-tower .gp-agent-label[aria-pressed="true"] strong{color:var(--emerald)}
-.gp-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);grid-row:1/3}
-.gp-dot.lime{background:var(--lime)}.gp-dot.ivory{background:var(--ivory)}.gp-dot.emerald{background:var(--emerald)}.gp-dot.amber{background:var(--race-amber)}
+.gp-dot{width:9px;height:9px;border-radius:50%;background:var(--car-color);grid-row:1/3}
 .gp-lap{display:flex;flex-direction:column;gap:4px}
 .gp-lap b{font:600 12px ui-monospace,monospace;text-align:right}
 .gp-lap>i{display:block;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
@@ -171,7 +167,7 @@
 .gp-gap{font:500 11px ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap}
 @media(max-width:1000px){.gp-race{grid-template-columns:1fr}}
 @media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:18px minmax(0,1fr) 52px 58px;gap:8px;padding:8px 10px}.gp-circuit-label{display:none}}
-@media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-car.amber circle{animation:none}.gp-lap>i>i{transition:none}}
+@media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-stall{animation:none}.gp-lap>i>i{transition:none}}
 [data-theme="light"] .gp-circuit-tunnel{opacity:.7}
 /* Telemetry strip for the selected agent */
 .gp-race-main{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -186,3 +182,11 @@
 .gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}
+
+/* Role colors: one per role, chosen to stay clear of the sector purple, green and yellow. */
+.role-planner{--car-color:#5CD6FF}.role-researcher{--car-color:#FF8A3D}.role-builder{--car-color:#F3F5F2}.role-tester{--car-color:#FF6FB1}.role-reviewer{--car-color:#FF4D4D}
+[data-theme="light"] .role-planner{--car-color:#0A8FC2}[data-theme="light"] .role-researcher{--car-color:#E06A12}[data-theme="light"] .role-builder{--car-color:#26332E}[data-theme="light"] .role-tester{--car-color:#D63F8A}[data-theme="light"] .role-reviewer{--car-color:#D62F2F}
+[data-theme="light"] .gp-circuit-car.role-builder text{fill:#FFFFFF}
+.gp-legend{list-style:none;margin:6px 4px 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.gp-legend li{display:flex;align-items:center;gap:6px}
+.gp-legend .gp-dot{grid-row:auto}

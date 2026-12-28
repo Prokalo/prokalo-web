@@ -58,10 +58,11 @@ export default function Circuit({agents,tone,selected,onSelect}){
       <circle cx={s.pt[0]} cy={s.pt[1]} r="5"/><text x={s.pt[0]+12} y={s.pt[1]-10}>{s.id}</text>
     </g>)}
     <text x="196" y="410" className="gp-circuit-sector-start">S1</text>
-    {ordered.map(({a,x,y})=><g key={a.id} className={'gp-circuit-car '+tone(a)+(a.id===selected?' selected':'')+(a.stage==='Queued'?' queued':'')} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(2)})`} onClick={()=>onSelect(a.id)} aria-hidden="true">
+    {ordered.map(({a,x,y})=><g key={a.id} className={'gp-circuit-car '+tone(a)+(a.stage==='Stalled'?' stalled':'')+(a.id===selected?' selected':'')+(a.stage==='Queued'?' queued':'')} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(2)})`} onClick={()=>onSelect(a.id)} aria-hidden="true">
       {a.id===selected&&<circle r="15" className="gp-circuit-ring"/>}
       <circle r="9"/>
       <text y="3.5">{a.stage==='Stalled'?'!':a.role.split(' ').map(w=>w[0]).join('').slice(0,2)}</text>
+      {a.stage==='Stalled'&&<circle r="12" className="gp-circuit-stall"/>}
     </g>)}
   </svg>;
 }

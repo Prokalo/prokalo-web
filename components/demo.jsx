@@ -8,6 +8,9 @@ import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
+// Each role has its own car color, kept clear of the purple, green and yellow used for sectors.
+export const ROLES=[{key:'planner',label:'Planner'},{key:'researcher',label:'Researcher'},{key:'builder',label:'Builder'},{key:'tester',label:'Tester'},{key:'reviewer',label:'Reviewer'}];
+const roleOf=agent=>'role-'+agent.id.split('-')[0];
 function getTone(agent){
   if(agent.stage==='Stalled')return 'amber';
   if(agent.stage==='Finished')return 'emerald';
@@ -115,14 +118,16 @@ export default function Demo(){
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
       <div className="gp-race">
         <div className="gp-race-main">
-          <div className="gp-circuit-wrap"><Circuit agents={team.agents} tone={getTone} selected={selectedAgent} onSelect={setSelectedAgent}/></div>
+          <div className="gp-circuit-wrap"><Circuit agents={team.agents} tone={roleOf} selected={selectedAgent} onSelect={setSelectedAgent}/>
+            <ul className="gp-legend" aria-label="Car colors by role">{ROLES.filter(r=>team.agents.some(a=>a.id.startsWith(r.key))).map(r=><li key={r.key}><i className={'gp-dot role-'+r.key} aria-hidden="true"/>{r.label}</li>)}</ul>
+          </div>
           <p className="gp-telemetry-title"><span>TELEMETRY</span> SPEC-{team.id} / {agent.role}</p>
           <Telemetry spec={team.id} agent={agent} elapsed={elapsed}/>
         </div>
         <ol className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
           {standings(team.agents).map(({a,pos,gap})=><li key={a.id} className={selectedAgent===a.id?'inspected':''}>
             <span className="gp-pos">{pos}</span>
-            <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><i className={'gp-dot '+getTone(a)} aria-hidden="true"/><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
+            <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><i className={'gp-dot '+roleOf(a)} aria-hidden="true"/><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
             <span className="gp-lap" role="progressbar" aria-label={a.role+' progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress}><b>{a.progress}%</b><i><i style={{width:a.progress+'%'}}/></i></span>
             <span className="gp-gap">{gap}</span>
           </li>)}
