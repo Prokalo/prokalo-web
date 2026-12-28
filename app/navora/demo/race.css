@@ -217,3 +217,16 @@
 @media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:18px minmax(0,1fr) 52px 58px;gap:8px;padding:8px 10px}.gp-circuit-label{display:none}}
 @media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-car.amber circle{animation:none}.gp-lap>i>i{transition:none}}
 [data-theme="light"] .gp-circuit-tunnel{opacity:.7}
+/* Telemetry strip for the selected agent */
+.gp-race-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gp-telemetry-title{margin:4px 0 0;font:500 12px ui-monospace,monospace;letter-spacing:.06em;color:var(--ivory)}
+.gp-telemetry-title span{color:var(--teal);letter-spacing:.16em;margin-right:8px}
+.gp-telemetry{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.gp-sector{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-left:1px solid var(--line);border-top:2px solid transparent;min-width:0}
+.gp-sector:first-child{border-left:0}
+.gp-sector.s1{border-top-color:var(--teal)}.gp-sector.s2{border-top-color:var(--emerald)}.gp-sector.s3{border-top-color:var(--lime)}
+.gp-sector.live{background:var(--surface-raised)}
+.gp-sector span{font:600 10px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted)}
+.gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
+.gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}

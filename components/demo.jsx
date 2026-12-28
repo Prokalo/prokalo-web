@@ -1,9 +1,9 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {getSnapshot,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import {getSnapshot,getAgent,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
 import SignalBand from './signal-band.jsx';
-import Circuit from './circuit.jsx';
+import Circuit,{SECTORS} from './circuit.jsx';
 import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
@@ -22,6 +22,25 @@ function standings(agents){
   const lead=order.find(a=>a.stage!=='Finished'&&a.stage!=='Queued');
   const pace=lead&&lead.elapsed>0?lead.progress/lead.elapsed:0;
   return order.map((a,i)=>({a,pos:i+1,gap:a.stage==='Finished'?'Finished':a.stage==='Queued'?'On grid':a===lead?'Leader':pace?'+'+((lead.progress-a.progress)/pace).toFixed(1)+'s':'—'}));
+}
+
+// Telemetry for one agent: when it crossed each sector line, its current token rate and time on track.
+function Telemetry({spec,agent,elapsed}){
+  const plan=specs.find(s=>s.id===spec).agents.find(a=>a.id===agent.id);
+  const cross=SECTORS.map(()=>null);
+  for(let t=plan.start;t<=Math.min(Math.floor(elapsed),plan.finish);t++){
+    const p=getAgent(plan,t).progress;
+    SECTORS.forEach((s,i)=>{if(cross[i]===null&&p>=Math.ceil(s.to*100))cross[i]=t});
+  }
+  const current=agent.stage==='Queued'||agent.stage==='Finished'?-1:cross.findIndex(c=>c===null);
+  const rate=plan.segments.find(x=>x.stage===agent.stage)?.rate??0;
+  return <div className="gp-telemetry" aria-label={agent.role+' telemetry'}>
+    {SECTORS.map((s,i)=>{const from=i?cross[i-1]:plan.start;const done=cross[i]!==null;
+      return <div key={s.id} className={'gp-sector '+s.id.toLowerCase()+(i===current?' live':'')}><span>{s.id}</span><strong>{done?formatTime(cross[i]-from):i===current?formatTime(elapsed-from):'—'}</strong><small>{done?'Sector time':i===current?'In this sector':'Not reached'}</small></div>;})}
+    <div className="gp-sector"><span>Lap</span><strong>{agent.progress}%</strong><small>{agent.stage}</small></div>
+    <div className="gp-sector"><span>Speed</span><strong className={agent.stage==='Stalled'?'gp-warning':''}>{agent.stage==='Finished'||agent.stage==='Queued'?0:rate}</strong><small>tokens per second</small></div>
+    <div className="gp-sector"><span>On track</span><strong>{formatTime(agent.elapsed)}</strong><small>{fmt(agent.tokens)} tokens</small></div>
+  </div>;
 }
 
 export default function Demo(){
@@ -95,7 +114,11 @@ export default function Demo(){
       <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
       <div className="gp-race">
-        <div className="gp-circuit-wrap"><Circuit agents={team.agents} tone={getTone} selected={selectedAgent} onSelect={setSelectedAgent}/></div>
+        <div className="gp-race-main">
+          <div className="gp-circuit-wrap"><Circuit agents={team.agents} tone={getTone} selected={selectedAgent} onSelect={setSelectedAgent}/></div>
+          <p className="gp-telemetry-title"><span>TELEMETRY</span> SPEC-{team.id} / {agent.role}</p>
+          <Telemetry spec={team.id} agent={agent} elapsed={elapsed}/>
+        </div>
         <ol className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
           {standings(team.agents).map(({a,pos,gap})=><li key={a.id} className={selectedAgent===a.id?'inspected':''}>
             <span className="gp-pos">{pos}</span>
