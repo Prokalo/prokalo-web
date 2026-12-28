@@ -8,7 +8,7 @@ import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
-// Each role has its own car color, kept clear of the purple, green and yellow used for sectors.
+// Each role has its own shade from the site palette, and every car carries its role's initials.
 export const ROLES=[{key:'planner',label:'Planner'},{key:'researcher',label:'Researcher'},{key:'builder',label:'Builder'},{key:'tester',label:'Tester'},{key:'reviewer',label:'Reviewer'}];
 const roleOf=agent=>'role-'+agent.id.split('-')[0];
 function getTone(agent){
@@ -36,8 +36,8 @@ function sectorTimes(plan,elapsed){
   }
   return cross.map((c,i)=>c===null?null:c-(i?cross[i-1]:plan.start));
 }
-// Sector colors as in race timing: purple is the fastest of any agent in the same role on this spec,
-// green matches the agent's own best sector, yellow is slower than its own best.
+// Sector colors: lime is the fastest of any agent in the same role on this spec,
+// emerald matches the agent's own best sector, amber is slower than its own best.
 function sectorBoard(specId,elapsed){
   const plans=specs.find(s=>s.id===specId).agents;
   const times=Object.fromEntries(plans.map(p=>[p.id,sectorTimes(p,elapsed)]));
@@ -46,11 +46,11 @@ function sectorBoard(specId,elapsed){
   const board={};
   for(const p of plans){
     const own=Math.min(...times[p.id].map(t=>t??Infinity));
-    board[p.id]=times[p.id].map((t,i)=>t===null?{time:null,status:null}:{time:t,status:t<=fastest[role(p)][i]?'purple':t<=own?'green':'yellow'});
+    board[p.id]=times[p.id].map((t,i)=>t===null?{time:null,status:null}:{time:t,status:t<=fastest[role(p)][i]?'fast':t<=own?'best':'slow'});
   }
   return board;
 }
-const sectorWords={purple:'Fastest in its role',green:'Its own best',yellow:'Slower than its best'};
+const sectorWords={fast:'Fastest in its role',best:'Its own best',slow:'Slower than its best'};
 
 // Telemetry for one agent: its three sectors, lap, speed and time on track.
 function Telemetry({spec,agent,elapsed,sectors}){

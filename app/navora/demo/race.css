@@ -147,7 +147,7 @@
 .gp-circuit-car.queued circle{opacity:.8;filter:none}
 .gp-circuit-car text{font:700 8px ui-monospace,monospace;fill:var(--bg);text-anchor:middle;pointer-events:none}
 .gp-circuit-car .gp-circuit-ring{fill:none;stroke:var(--car-color);stroke-width:1.5;stroke-dasharray:3 3;filter:none}
-.gp-circuit-car .gp-circuit-stall{fill:none;stroke:#FF4D4D;stroke-width:2;filter:none;animation:gp-stall 1s ease-in-out infinite alternate}
+.gp-circuit-car .gp-circuit-stall{fill:none;stroke:var(--amber);stroke-width:2;filter:none;animation:gp-stall 1s ease-in-out infinite alternate}
 @keyframes gp-stall{to{opacity:.2}}
 /* Timing tower */
 .gp-tower{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
@@ -182,18 +182,18 @@
 .gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}
 
-/* Role colors: one per role, chosen to stay clear of the sector purple, green and yellow. */
-.role-planner{--car-color:#5CD6FF}.role-researcher{--car-color:#FF8A3D}.role-builder{--car-color:#F3F5F2}.role-tester{--car-color:#FF6FB1}.role-reviewer{--car-color:#FF4D4D}
-[data-theme="light"] .role-planner{--car-color:#0A8FC2}[data-theme="light"] .role-researcher{--car-color:#E06A12}[data-theme="light"] .role-builder{--car-color:#26332E}[data-theme="light"] .role-tester{--car-color:#D63F8A}[data-theme="light"] .role-reviewer{--car-color:#D62F2F}
-[data-theme="light"] .gp-circuit-car.role-builder text{fill:#FFFFFF}
+/* Role colors: shades of the site palette, kept off the lime, emerald and amber used for sectors.
+   Each car also carries its role's initials, so roles read by name, not by color alone. */
+.role-planner{--car-color:#00BFA5}.role-researcher{--car-color:#70EACB}.role-builder{--car-color:#F3F5F2}.role-tester{--car-color:#7A8980}.role-reviewer{--car-color:#0B8F7C}
+[data-theme="light"] .role-planner{--car-color:#007A65}[data-theme="light"] .role-researcher{--car-color:#3FA58E}[data-theme="light"] .role-builder{--car-color:#26332E}[data-theme="light"] .role-tester{--car-color:#8A9A92}[data-theme="light"] .role-reviewer{--car-color:#005A4A}
+[data-theme="light"] .gp-circuit-car.role-builder text,[data-theme="light"] .gp-circuit-car.role-reviewer text,[data-theme="light"] .gp-circuit-car.role-planner text{fill:#FFFFFF}
 .gp-legend{list-style:none;margin:6px 4px 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
 .gp-legend li{display:flex;align-items:center;gap:6px}
 .gp-legend .gp-dot{grid-row:auto}
 
-/* Sector colors: purple fastest of anyone, green its own best, yellow slower than its best. */
-:root{--sector-purple:#B26BFF;--sector-green:#2BD96B;--sector-yellow:#FFD23F}
-[data-theme="light"]{--sector-purple:#8B3FD9;--sector-green:#12A150;--sector-yellow:#C99A00}
-.sector-purple{--sector:var(--sector-purple)}.sector-green{--sector:var(--sector-green)}.sector-yellow{--sector:var(--sector-yellow)}
+/* Sector colors from the palette: lime fastest in its role, emerald its own best, amber slower than its best. */
+.sector-fast{--sector:var(--lime)}.sector-best{--sector:var(--emerald)}.sector-slow{--sector:var(--amber)}
+[data-theme="light"] .sector-slow{--sector:#9A6A00}
 .gp-sector[class*="sector-"]{border-top-color:var(--sector)}
 .gp-sector[class*="sector-"] strong{color:var(--sector)}
 .gp-sector.live{border-top-color:var(--muted)}
