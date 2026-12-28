@@ -43,7 +43,7 @@ export default function Navora() {
         <h1>Navora</h1>
         <h2>The software factory.</h2>
         <p className="lead">A specification-driven approach to coordinating AI development. Separate execution from verification, make progress observable, and keep people in control of delivery.</p>
-        <div className="actions"><Link className="button primary" href="/navora/demo">Enter the factory <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
+        <div className="actions"><Link className="button primary" href="/navora/demo">Try the demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><a href="https://github.com/Prokalo/Navora" className="button secondary">View repository</a></div>
       </div>
       <div className="architecture"><div className="diagram-scroll" tabIndex={0} aria-label="Navora factory diagram, scrolls sideways on small screens"><FactoryDiagram/></div><p className="diagram-hint" aria-hidden="true">Swipe sideways to see the whole diagram</p></div>
     </div>
@@ -66,7 +66,7 @@ export default function Navora() {
     </section>
     <section className="demo-entry">
       <div><p className="eyebrow">INTERACTIVE SIMULATION</p><h2>See the work in motion.</h2><p>Follow parallel specifications, track agent handoffs, and watch how stalls and review gates affect delivery. The demo uses synthetic telemetry; the replay steps through a real recorded run from Navora's event ledger.</p></div>
-      <div className="actions"><Link className="button primary" href="/navora/demo">Launch demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><Link className="button secondary" href="/navora/replay">Watch a real run</Link></div>
+      <div className="actions"><Link className="button primary" href="/navora/demo">Try the demo <span className="out-arrow next-arrow" aria-hidden="true"/></Link><Link className="button secondary" href="/navora/replay">Watch a real run</Link></div>
     </section>
     </div>
   </main>
