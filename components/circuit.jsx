@@ -3,20 +3,21 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {getAgent,maxRunTime} from '../lib/simulation.mjs';
 
 // The track is the outline of the Prokalo bolt mark, the same path as public/prokalo-mark.svg,
-// moved to sit in the left of the drawing: along the top, round the curve, through the notch,
-// down the long stroke to the tail, and back up to the start.
-export const TRACK_PATH = 'M206 16H493C555 16 597 59 597 121C597 185 552 233 491 233H360L486 120H254L193 233H330L76 484L161 302H40L206 16Z';
+// moved to sit in the left of the drawing. The lap starts halfway up the left edge, so every sector
+// line sits in the middle of a straight stretch, never on a corner: along the top, round the curve,
+// through the notch, down the long stroke to the tail, and back up to the start.
+export const TRACK_PATH = 'M123 159L206 16H493C555 16 597 59 597 121C597 185 552 233 491 233H360L486 120H254L193 233H330L76 484L161 302H40L123 159Z';
 
 // The lap is the factory workflow: one sector per stage, in order, ending at the merge gate.
 export const STAGES = [
-  {key:'research',label:'Research',role:'researcher',from:0,to:.12,tag:[290,64]},
-  {key:'plan',label:'Plan',role:'planner',from:.12,to:.3,tag:[616,130]},
-  {key:'build',label:'Build',role:'builder',from:.3,to:.53,tag:[300,186]},
-  {key:'test',label:'Test',role:'tester',from:.53,to:.73,tag:[236,392]},
-  {key:'review',label:'Review',role:'reviewer',from:.73,to:.88,tag:[0,352]},
+  {key:'research',label:'Research',role:'researcher',from:0,to:.127,tag:[232,64]},
+  {key:'plan',label:'Plan',role:'planner',from:.127,to:.3519,tag:[616,130]},
+  {key:'build',label:'Build',role:'builder',from:.3519,to:.6248,tag:[300,186]},
+  {key:'test',label:'Test',role:'tester',from:.6248,to:.7263,tag:[282,326]},
+  {key:'review',label:'Review',role:'reviewer',from:.7263,to:.841,tag:[128,474]},
 ];
 // The last sector, after review, is the merge gate: it opens once every agent has finished.
-export const MERGE={key:'merge',label:'Merge',from:.88,to:1,tag:[0,150]};
+export const MERGE={key:'merge',label:'Merge',from:.841,to:1,tag:[0,96]};
 export const stageOf=agent=>STAGES.find(s=>s.role===agent.id.split('-')[0])||STAGES[4];
 // Agents that have handed off their work, for now or for good, wait in the pit lane.
 export const inPit=agent=>['Finished','In review','Sent back'].includes(agent.stage);
@@ -110,7 +111,8 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
   },[len]);
 
   const active=new Set(agents.filter(a=>a.stage!=='Queued'&&!inPit(a)).map(a=>stageOf(a).key));
-  const marks=len?[...STAGES.slice(1),MERGE].map(s=>({key:s.key,pt:place(s.from,0),nx:place(s.from+.002,0)})):[];
+  // Each sector line is drawn square to the road: its angle comes from the road's direction across a short stretch around it.
+  const marks=len?[...STAGES,MERGE].map(s=>({key:s.key,pt:place(s.from,0),a:place(s.from-.004,0),b:place(s.from+.004,0)})):[];
   const sector=s=>`${len*(s.to-s.from)} ${len}`;
   const mergeState=gate==='Approval'?'ready':gate==='Approved'?'merged':'';
   const size=18*(box.w/960)*box.scale+4;
@@ -121,13 +123,12 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
     {len>0&&STAGES.filter(s=>active.has(s.key)).map(s=><path key={s.key} d={TRACK_PATH} className="gp-circuit-active" strokeDasharray={sector(s)} strokeDashoffset={-len*s.from}/>)}
     {len>0&&mergeState&&<path d={TRACK_PATH} className={'gp-circuit-merge '+mergeState} strokeDasharray={sector(MERGE)} strokeDashoffset={-len*MERGE.from}/>}
     <path d={TRACK_PATH} className="gp-circuit-line"/>
-    {marks.map(m=>{const r=Math.atan2(m.nx[1]-m.pt[1],m.nx[0]-m.pt[0])*180/Math.PI;
-      return <rect key={m.key} className="gp-circuit-tick" x="-1.5" y="-17" width="3" height="34" transform={`translate(${m.pt[0].toFixed(1)} ${m.pt[1].toFixed(1)}) rotate(${r.toFixed(1)})`}/>;})}
+    {marks.map(m=>{const r=Math.atan2(m.b[1]-m.a[1],m.b[0]-m.a[0])*180/Math.PI,start=m.key==='research';
+      return <rect key={m.key} className={start?'gp-circuit-start-line':'gp-circuit-tick'} x={start?-3:-1.5} y="-13" width={start?6:3} height="26" transform={`translate(${m.pt[0].toFixed(1)} ${m.pt[1].toFixed(1)}) rotate(${r.toFixed(1)})`}/>;})}
     {STAGES.map(s=>{const waiting=agents.filter(a=>stageOf(a)===s&&a.stage==='Queued').length;
       // Agents not yet started stay off the track; the stage label counts them instead.
       return <text key={s.key} x={s.tag[0]} y={s.tag[1]} className={'gp-circuit-stage'+(active.has(s.key)?' active':'')}>{s.label.toUpperCase()}{waiting>0&&<tspan className="gp-circuit-waiting" x={s.tag[0]} dy="15">{waiting} waiting</tspan>}</text>;})}
     <text x={MERGE.tag[0]} y={MERGE.tag[1]} className={'gp-circuit-stage merge '+mergeState}>MERGE<tspan className="gp-circuit-waiting" x={MERGE.tag[0]} dy="15">{mergeState==='ready'?'Ready to merge':mergeState==='merged'?'Merged':'Opens after review'}</tspan></text>
-    <g className="gp-circuit-start" transform="translate(206 16) rotate(90)"><rect x="-17" y="-3" width="34" height="6"/></g>
     <g className="gp-circuit-pit">
       <text x={PIT.x} y={PIT.y-10} className="gp-circuit-label">HANDED OFF</text>
       {STAGES.map((s,i)=>{const b=pitBox(i);return <g key={s.key}><rect x={b.x} y={b.y} width={PIT.w} height={PIT.h} rx="6"/><text x={b.x+10} y={b.y+PIT.h-8} className="gp-circuit-pit-name">{s.label}</text></g>;})}
