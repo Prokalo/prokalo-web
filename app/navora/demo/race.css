@@ -180,8 +180,10 @@
 .gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-sector.flagged strong,.gp-sector.flagged small{color:var(--race-amber)}
+.gp-sector.spec{background:color-mix(in srgb,var(--teal),transparent 94%);border-right:1px solid color-mix(in srgb,var(--teal),transparent 60%)}
+.gp-sector.spec+.gp-sector{border-left:0}
 .gp-sector.spec strong{color:var(--teal)}
-.gp-sector.spec.ready{background:color-mix(in srgb,var(--teal),transparent 88%)}
+.gp-sector.spec.ready{background:color-mix(in srgb,var(--teal),transparent 84%)}
 [data-theme="light"] .gp-sector.spec strong{color:#007A65}
 @media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}
 
@@ -231,6 +233,8 @@
 .gp-flow-head{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:6px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .gp-flow-title{display:flex;align-items:center;gap:10px;font:600 10px ui-monospace,monospace;letter-spacing:.16em;color:var(--teal)}
 .gp-flow-tag{font:600 9px ui-monospace,monospace;font-style:normal;letter-spacing:.12em;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.gp-flow-title small{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:500}
+.gp-flow-tag.gate{color:var(--teal);border-color:color-mix(in srgb,var(--teal),transparent 55%)}
 .gp-flow-tag.live{color:var(--emerald);border-color:color-mix(in srgb,var(--emerald),transparent 60%)}
 .gp-flow-tag.stalled,.gp-flow-tag.approval{color:var(--race-amber);border-color:color-mix(in srgb,var(--race-amber),transparent 55%)}
 .gp-flow-pills{display:flex;gap:8px}
@@ -267,3 +271,6 @@
 [data-theme="light"] .gp-flow-pill b,[data-theme="light"] .gp-flow-tip b{color:#26332E}
 [data-theme="light"] .gp-flow-line.tok,[data-theme="light"] .gp-flow-dot.tok,[data-theme="light"] .gp-flow-pill.tok i{stroke:#13A66B;background:#13A66B}
 [data-theme="light"] .gp-flow-line.ag,[data-theme="light"] .gp-flow-dot.ag,[data-theme="light"] .gp-flow-pill.ag i{stroke:#007A65;background:#007A65}
+
+@media(max-width:500px){.gp-fastest{font-size:0;letter-spacing:0}.gp-fastest::before{margin-right:0}}
+[data-theme="light"] .gp-flow-tag.gate{color:#007A65}

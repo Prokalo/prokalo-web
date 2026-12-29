@@ -102,10 +102,10 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
     if(hoverRef.current!==k){hoverRef.current=k;setHover(sample(k,approvals))}
   };
   const muted=status==='approval'||status==='checkpoint';
-  const tag=muted?'AWAITING APPROVAL':status==='stalled'?'STALLED':running?'LIVE':'PAUSED';
+  const tag=status==='checkpoint'?'NEEDS YOUR INPUT':status==='approval'?'AWAITING APPROVAL':status==='stalled'?'STALLED':running?'LIVE':'PAUSED';
   return <section className={'gp-flow'+(muted?' muted':'')} aria-label="Flow telemetry: tokens per second and active workers over the last 60 seconds">
     <header className="gp-flow-head">
-      <span className="gp-flow-title">FLOW TELEMETRY<em className={'gp-flow-tag '+(muted?'approval':status==='stalled'?'stalled':running?'live':'')}>{tag}</em></span>
+      <span className="gp-flow-title">FLOW TELEMETRY<small>ALL SPECS</small><em className={'gp-flow-tag '+(status==='approval'?'gate':status==='checkpoint'?'approval':status==='stalled'?'stalled':running?'live':'')}>{tag}</em></span>
       <span className="gp-flow-pills">
         <span className="gp-flow-pill tok"><i/>TOK/S <b ref={refs.tokVal}>0</b></span>
         <span className="gp-flow-pill ag"><i/>WORKERS <b ref={refs.agVal}>0</b></span>
