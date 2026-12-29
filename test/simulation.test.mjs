@@ -93,15 +93,3 @@ test('agents can be read between ticks, and position moves smoothly with time',(
   assert.ok(Math.abs((b.lapExact-a.lapExact)-(c.lapExact-b.lapExact))<1e-9);
 });
 
-test('flow telemetry keeps a rolling 60-second window that matches the token totals',async()=>{
-  const {flowBuckets}=await import('../lib/flow.mjs');
-  assert.deepEqual(flowBuckets(0).map(b=>b.tokensPerSec),[0]);
-  const b=flowBuckets(maxRunTime);
-  assert.equal(b.length,Math.min(60,maxRunTime+1));
-  assert.equal(b.at(-1).t,maxRunTime);
-  const whole=flowBuckets(maxRunTime,{},maxRunTime+1);
-  assert.equal(whole.reduce((n,x)=>n+x.tokensPerSec,0),getSnapshot(maxRunTime).tokens);
-  assert.equal(whole.at(-1).state,'approval');
-  assert.ok(whole.some(x=>x.state==='stalled'));
-  assert.ok(whole.every(x=>x.activeAgents>=0&&x.tokensPerSec>=0));
-});

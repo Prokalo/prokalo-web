@@ -1,8 +1,7 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
-import {flowBuckets} from '../lib/flow.mjs';
 import FlowTelemetry from './flow-telemetry.jsx';
 import SignalBand from './signal-band.jsx';
 import Circuit,{STAGES,stageOf,flagged,initials} from './circuit.jsx';
@@ -71,7 +70,6 @@ export default function Demo(){
   const team=teams.find(t=>t.id===selected);
   const agent=team.agents.find(a=>a.id===selectedAgent);
   const raceComplete=elapsed>=maxRunTime;
-  const buckets=useMemo(()=>flowBuckets(elapsed,approvals),[elapsed,approvals]);
   useEffect(()=>{if(checkpointDue){setCheckpoint('pending');setRunning(false);setSelected(checkpointPlan.spec);setSelectedAgent(checkpointPlan.agent)}},[checkpointDue]);
   useEffect(()=>{
     if(!running||raceComplete)return;
@@ -139,7 +137,7 @@ export default function Demo(){
           </div>
           <p className="gp-telemetry-title"><span>TELEMETRY</span> SPEC-{team.id} / {agent.role}</p>
           <Telemetry spec={team.id} agent={agent} team={team}/>
-          <FlowTelemetry buckets={buckets} running={running&&checkpoint!=='pending'} status={checkpoint==='pending'?'checkpoint':buckets.at(-1)?.state} sectorAt={t=>specSector(getTeam(specs.find(s=>s.id===team.id),t,approvals[team.id]))[0]}/>
+          <FlowTelemetry elapsed={elapsed} speed={speed} approvals={approvals} running={running&&checkpoint!=='pending'} status={checkpoint==='pending'?'checkpoint':waiting>0?'approval':stalled>0?'stalled':'running'} sectorAt={t=>specSector(getTeam(specs.find(s=>s.id===team.id),t,approvals[team.id]))[0]}/>
         </div>
         <div className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
           {stageGroups(team.agents).map(({s,cars,best,done})=><section key={s.key} className="gp-tower-stage" aria-label={s.label+' stage'}>
