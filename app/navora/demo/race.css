@@ -142,11 +142,16 @@
 .gp-circuit-stage{font:600 12px ui-monospace,monospace;letter-spacing:.16em;fill:var(--teal)}
 .gp-circuit-label{font:500 10px ui-monospace,monospace;letter-spacing:.14em;fill:var(--muted)}
 .gp-circuit-start rect{fill:var(--ivory)}
-.gp-circuit-gate{font:600 11px ui-monospace,monospace;letter-spacing:.12em;fill:var(--muted)}
-.gp-circuit-gate.ready{fill:var(--teal)}
+.gp-circuit-active{fill:none;stroke:var(--teal);stroke-width:26;opacity:.16;stroke-linecap:butt}
+.gp-circuit-merge{fill:none;stroke:var(--teal);stroke-width:26;opacity:.32;stroke-linecap:butt}
+.gp-circuit-merge.ready{animation:gp-merge 1.4s ease-in-out infinite alternate}
+.gp-circuit-merge.merged{opacity:.18}
+@keyframes gp-merge{from{opacity:.18}to{opacity:.45}}
+.gp-circuit-stage{opacity:.55}.gp-circuit-stage.active,.gp-circuit-stage.merge.ready,.gp-circuit-stage.merge.merged{opacity:1}
+.gp-dot.active{background:color-mix(in srgb,var(--teal),transparent 55%);border-radius:2px;width:14px;height:8px}
 .gp-circuit-pit rect{fill:none;stroke:var(--race-outline);stroke-width:1}
 .gp-circuit-pit-name{font:500 9px ui-monospace,monospace;letter-spacing:.08em;fill:var(--muted)}
-.gp-circuit-car{cursor:pointer;transition:transform .35s ease}
+.gp-circuit-car{cursor:pointer}
 .gp-circuit-car circle{fill:var(--car);stroke:var(--bg);stroke-width:2}
 .gp-circuit-car text{font:700 8px ui-monospace,monospace;fill:var(--car-text);text-anchor:middle;pointer-events:none}
 .gp-circuit-car text.gp-circuit-lap{font-size:8px;letter-spacing:.06em;fill:var(--ivory)}
@@ -203,11 +208,11 @@
 @media(max-width:1000px){.gp-race{grid-template-columns:1fr}.gp-tower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:640px){.gp-tower{display:flex;align-items:stretch}}
 @media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:minmax(0,1fr) 78px 40px;gap:7px;padding:8px 10px}.gp-circuit-label,.gp-circuit-pit-name{display:none}}
-@media(prefers-reduced-motion:reduce){.gp-circuit-car{transition:none}.gp-circuit-car.flagged circle{animation:none}.gp-lap>i>i{transition:none}}
+@media(prefers-reduced-motion:reduce){.gp-circuit-merge.ready{animation:none}.gp-circuit-car.flagged circle{animation:none}.gp-lap>i>i{transition:none}}
 [data-theme="light"] .gp-circuit{--car:#26332E;--car-text:#FFFFFF}
 [data-theme="light"] .gp-initials{background:#26332E;color:#FFFFFF}
 [data-theme="light"] .gp-circuit-tick,[data-theme="light"] .gp-circuit-start rect{fill:#26332E}
-[data-theme="light"] .gp-circuit-stage,[data-theme="light"] .gp-circuit-gate.ready,[data-theme="light"] .gp-tower-stage h3{fill:#007A65;color:#007A65}
+[data-theme="light"] .gp-circuit-stage,[data-theme="light"] .gp-tower-stage h3{fill:#007A65;color:#007A65}
 [data-theme="light"] .gp-fastest{color:#4F7A00}[data-theme="light"] .gp-fastest::before,[data-theme="light"] .gp-dot.fastest{background:#6FA800}
 [data-theme="light"] .gp-telemetry-title{color:#26332E}
 [data-theme="light"] .gp-circuit-car text.gp-circuit-lap{fill:#26332E}

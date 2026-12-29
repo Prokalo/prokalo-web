@@ -115,9 +115,9 @@ export default function Demo(){
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
       <div className="gp-race">
         <div className="gp-race-main">
-          <div className="gp-circuit-wrap"><Circuit agents={team.agents} selected={selectedAgent} onSelect={setSelectedAgent} gate={team.stage}/>
+          <div className="gp-circuit-wrap"><Circuit plans={specs.find(s=>s.id===team.id).agents} elapsed={elapsed} running={running&&checkpoint!=='pending'} speed={speed} selected={selectedAgent} onSelect={setSelectedAgent} gate={team.stage}/>
             <ul className="gp-legend" aria-label="How to read the circuit">
-              <li>Each sector is one stage, run in order</li>
+              <li><i className="gp-dot active" aria-hidden="true"/>Sector with work in progress</li>
               <li><i className="gp-dot flagged" aria-hidden="true"/>Blocked, or sent back from review</li>
               <li><i className="gp-dot fastest" aria-hidden="true"/>Fastest in its stage</li>
             </ul>
