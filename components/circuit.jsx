@@ -26,85 +26,91 @@ export const initials=agent=>agent.role.split(' ').map(w=>/\d/.test(w)?w:w[0]).j
 // Pit lane below the circuit, where agents that have handed off their work park, grouped by stage.
 const PIT={x:432,y:404,w:98,gap:17};
 
-const reducedMotion=()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Positions of every car at time t, in the circuit's own 960 x 500 drawing units.
+function layout(agents,at,place,scale){
+  const out={};
+  for(const s of STAGES){
+    // Each car keeps one lane for its whole run, so nothing shifts sideways when another car leaves.
+    agents.filter(a=>stageOf(a)===s).forEach((a,k)=>{
+      if(a.stage==='Queued')return;
+      if(inPit(a))return;
+      const [x,y]=place(s.from+(s.to-s.from)*(.06+.88*a.lapExact),((k%3)-1)*6*scale);
+      out[a.id]={x,y,k:1};
+    });
+    const pitScale=Math.min(scale,1.5),per=Math.max(1,Math.floor((PIT.w-10)/(PIT.gap*pitScale))),i=STAGES.indexOf(s);
+    agents.filter(a=>stageOf(a)===s&&inPit(a)).forEach((a,k)=>{
+      out[a.id]={x:PIT.x+i*PIT.w+11*pitScale+(k%per)*PIT.gap*pitScale,y:PIT.y+14+Math.floor(k/per)*PIT.gap*pitScale,k:.8*pitScale/scale};
+    });
+  }
+  return out;
+}
 
-// Cars glide between one-second simulation ticks: the circuit keeps its own clock that runs
-// at the race speed, a little ahead of the last tick, and redraws every animation frame.
-function useSmoothClock(elapsed,running,speed){
-  const [t,setT]=useState(elapsed);
-  const ref=useRef({t:elapsed,elapsed,running,speed});
-  ref.current.elapsed=elapsed;ref.current.running=running;ref.current.speed=speed;
+export default function Circuit({plans,elapsed,running,speed,selected,onSelect,gate}){
+  // React draws the cars' look once a second; their positions are written straight to the page
+  // every animation frame, so they move like video instead of stepping with the simulation.
+  const agents=plans.map(p=>getAgent(p,elapsed));
+  const svgRef=useRef(null),pathRef=useRef(null),carRefs=useRef({});
+  const [len,setLen]=useState(0);
+  const [box,setBox]=useState({w:800,scale:1});
+  const lut=useRef(null);
+  const live=useRef({});
+  live.current={plans,elapsed,running,speed,box};
+  // The track's points are measured once, so placing a car is a table lookup.
+  useLayoutEffect(()=>{const el=pathRef.current;if(!el)return;const L=el.getTotalLength(),n=1200;
+    lut.current=Float32Array.from({length:(n+1)*2},(_,i)=>{const q=el.getPointAtLength(L*Math.floor(i/2)/n);return i%2?q.y:q.x});setLen(L)},[]);
+  // On a narrow screen the whole circuit shrinks, so cars are drawn larger to stay readable.
+  useLayoutEffect(()=>{
+    const el=svgRef.current;if(!el)return;
+    const fit=()=>{const w=el.getBoundingClientRect().width||800;setBox({w,scale:Math.min(2.2,Math.max(1,640/w))})};
+    fit();const ro=new ResizeObserver(fit);ro.observe(el);return ()=>ro.disconnect();
+  },[]);
+  const at=f=>{const n=1200,g=((f%1)+1)%1*n,i=Math.min(n-1,Math.floor(g)),k=g-i,T=lut.current;
+    return [T[i*2]+(T[i*2+2]-T[i*2])*k,T[i*2+1]+(T[i*2+3]-T[i*2+1])*k]};
+  const place=(f,lane)=>{const [x,y]=at(f),[x2,y2]=at(f+.002);const dx=x2-x,dy=y2-y,m=Math.hypot(dx,dy)||1;return [x+(-dy/m)*lane,y+(dx/m)*lane]};
+  // One animation loop: a clock that runs at the race speed, and every car moved to where it is at that instant.
   useEffect(()=>{
-    const r=ref.current;
-    // Visitors who ask for less motion see each tick as it lands; going back in time
-    // (reset, or work sent back by you) jumps straight there for everyone.
-    if(reducedMotion()||elapsed<r.t-speed-.01){r.t=elapsed;setT(elapsed)}
-  },[elapsed,speed]);
-  useEffect(()=>{
-    if(reducedMotion())return;
-    let raf,last=performance.now();
+    if(!len)return;
+    let raf,last=performance.now(),t=live.current.elapsed,shownPlans=null;const shown={};
     const step=now=>{
-      const r=ref.current,dt=Math.min(.1,(now-last)/1000);last=now;
-      const goal=r.running?Math.min(maxRunTime,r.elapsed+r.speed):r.elapsed;
-      // Run at race speed while racing; catch up quickly after Advance.
-      const rate=r.running?r.speed*(r.t<r.elapsed?1.5:1):Math.max(r.speed,(goal-r.t)*4);
-      const next=r.t<goal?Math.min(goal,r.t+rate*dt):r.t>goal&&!r.running?goal:r.t;
-      if(next!==r.t){r.t=next;setT(next)}
+      const L=live.current,dt=Math.min(.1,(now-last)/1000);last=now;
+      if(L.running){
+        t+=L.speed*dt;
+        // Stay within a tick of the simulation: ease back if a tick is late, catch up after Advance.
+        if(t>L.elapsed+L.speed*1.25)t=L.elapsed+L.speed*1.25;
+        if(t<L.elapsed-L.speed)t+=(L.elapsed-t)*Math.min(1,dt*6);
+        t=Math.min(t,maxRunTime);
+      }else if(t<L.elapsed){t+=Math.max(L.speed*dt,(L.elapsed-t)*Math.min(1,dt*6));t=Math.min(t,L.elapsed)}
+      // Reset, or work sent back by you, goes straight back in time.
+      if(t>L.elapsed+L.speed*1.3)t=L.elapsed;
+      if(shownPlans!==L.plans){shownPlans=L.plans;for(const k in shown)delete shown[k]}
+      const f=L.box.w/960,pos=layout(L.plans.map(p=>getAgent(p,t)),at,place,L.box.scale);
+      for(const [id,target] of Object.entries(pos)){
+        const el=carRefs.current[id];if(!el)continue;
+        let c=shown[id];
+        // A car that changes place in one step (into the pit, or back onto the track) glides there.
+        if(!c)c=shown[id]={...target};
+        else if(!c.glide&&Math.hypot(c.x-target.x,c.y-target.y)>30)c.glide={x:c.x,y:c.y,k:c.k,at:now-60};
+        if(c.glide){
+          // Ease in and out over 0.8 s, so the car speeds up and slows down like a real move.
+          const q=Math.min(1,(now-c.glide.at)/800),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2,g=c.glide;
+          c.x=g.x+(target.x-g.x)*e;c.y=g.y+(target.y-g.y)*e;c.k=g.k+(target.k-g.k)*e;
+          if(q>=1)c.glide=null;
+        }else{c.x=target.x;c.y=target.y;c.k=target.k}
+        el.style.opacity='1';el.style.transform=`translate3d(${(c.x*f).toFixed(2)}px,${(c.y*f).toFixed(2)}px,0) scale(${c.k.toFixed(3)})`;
+      }
       raf=requestAnimationFrame(step);
     };
     raf=requestAnimationFrame(step);
     return ()=>cancelAnimationFrame(raf);
-  },[]);
-  return t;
-}
+  },[len]);
 
-export default function Circuit({plans,elapsed,running,speed,selected,onSelect,gate}){
-  const t=useSmoothClock(elapsed,running,speed);
-  const agents=plans.map(p=>getAgent(p,t));
-  const pathRef=useRef(null);
-  const svgRef=useRef(null);
-  const shown=useRef({});
-  const shownFor=useRef(plans);
-  const [,nudge]=useState(0);
-  // Another spec's cars start from their own places, not this spec's.
-  if(shownFor.current!==plans){shownFor.current=plans;shown.current={}}
-  const [len,setLen]=useState(0);
-  const [scale,setScale]=useState(1);
-  const lut=useRef(null);
-  // The track's points are measured once, so placing cars every frame is a table lookup.
-  useLayoutEffect(()=>{const el=pathRef.current;if(!el)return;const L=el.getTotalLength(),n=1200;
-    lut.current=Float32Array.from({length:(n+1)*2},(_,i)=>{const q=el.getPointAtLength(L*Math.floor(i/2)/n);return i%2?q.y:q.x});setLen(L)},[]);
-  // On a narrow screen the whole circuit shrinks, so cars on track are drawn larger to stay readable.
-  useLayoutEffect(()=>{
-    const el=svgRef.current;if(!el)return;
-    const fit=()=>setScale(Math.min(2.2,Math.max(1,640/(el.getBoundingClientRect().width||640))));
-    fit();const ro=new ResizeObserver(fit);ro.observe(el);return ()=>ro.disconnect();
-  },[]);
-  const at=(d)=>{const n=1200,f=(((d%len)+len)%len)/len*n,i=Math.min(n-1,Math.floor(f)),k=f-i,T=lut.current;
-    return [T[i*2]+(T[i*2+2]-T[i*2])*k,T[i*2+1]+(T[i*2+3]-T[i*2+1])*k]};
-  const place=(d,lane)=>{const [x,y]=at(d),[x2,y2]=at(d+3);const dx=x2-x,dy=y2-y,m=Math.hypot(dx,dy)||1;return [x+(-dy/m)*lane,y+(dx/m)*lane]};
-  const cars=[];const pitted=[];const active=new Set();
-  if(len)for(const s of STAGES){
-    const group=agents.filter(a=>stageOf(a)===s);
-    // Agents at work move through their stage's sector as their work progresses.
-    group.filter(a=>a.stage!=='Queued'&&!inPit(a)).forEach((a,k)=>{active.add(s.key);const [x,y]=place(len*(s.from+(s.to-s.from)*(.06+.88*a.lapExact)),((k%3)-1)*6*scale);cars.push({a,x,y,size:scale})});
-    group.filter(inPit).forEach((a,k)=>pitted.push({a,s,k}));
-  }
-  const pitScale=Math.min(scale,1.5);
-  const pitCars=pitted.map(({a,s,k})=>{const i=STAGES.indexOf(s);const per=Math.max(1,Math.floor((PIT.w-10)/(PIT.gap*pitScale)));
-    return {a,x:PIT.x+i*PIT.w+11*pitScale+(k%per)*PIT.gap*pitScale,y:PIT.y+14+Math.floor(k/per)*PIT.gap*pitScale,size:pitScale*.8}});
-  // A car that changes place in one step (into the pit, or back onto the track) glides there instead of jumping.
-  let gliding=false;
-  const all=[...pitCars,...cars].map(c=>{
-    const prev=shown.current[c.a.id];
-    if(prev&&!reducedMotion()&&Math.hypot(prev.x-c.x,prev.y-c.y)>(running?24:2.5)){gliding=true;c.x=prev.x+(c.x-prev.x)*.18;c.y=prev.y+(c.y-prev.y)*.18;c.size=prev.size+(c.size-prev.size)*.18}
-    shown.current[c.a.id]={x:c.x,y:c.y,size:c.size};return c;
-  }).sort((p,q)=>(p.a.id===selected)-(q.a.id===selected));
-  useEffect(()=>{if(!gliding)return;const id=requestAnimationFrame(()=>nudge(n=>n+1));return ()=>cancelAnimationFrame(id)});
-  const marks=len?[...STAGES.slice(1),MERGE].map(s=>({key:s.key,pt:at(len*s.from),nx:at(len*s.from+3)})):[];
+  const active=new Set(agents.filter(a=>a.stage!=='Queued'&&!inPit(a)).map(a=>stageOf(a).key));
+  const marks=len?[...STAGES.slice(1),MERGE].map(s=>({key:s.key,pt:place(s.from,0),nx:place(s.from+.002,0)})):[];
   const sector=s=>`${len*(s.to-s.from)} ${len}`;
   const mergeState=gate==='Approval'?'ready':gate==='Approved'?'merged':'';
-  return <svg ref={svgRef} className="gp-circuit" viewBox="0 0 960 500" role="img" aria-label="Factory circuit: each agent is a car that runs through its stage, research, plan, build, test and review, and the last sector opens for merge once review passes">
+  const size=18*(box.w/960)*box.scale+4;
+  return <div className="gp-circuit-stack">
+  <svg ref={svgRef} className="gp-circuit" viewBox="0 0 960 500" role="img" aria-label="Factory circuit: each agent is a car that runs through its stage, research, plan, build, test and review, and the last sector opens for merge once review passes">
     <path d={TRACK_PATH} className="gp-circuit-kerb"/>
     <path d={TRACK_PATH} className="gp-circuit-road" ref={pathRef}/>
     {len>0&&STAGES.filter(s=>active.has(s.key)).map(s=><path key={s.key} d={TRACK_PATH} className="gp-circuit-active" strokeDasharray={sector(s)} strokeDashoffset={-len*s.from}/>)}
@@ -121,11 +127,13 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
       <text x={PIT.x} y={PIT.y-8} className="gp-circuit-label">HANDED OFF</text>
       {STAGES.map((s,i)=><g key={s.key}><rect x={PIT.x+i*PIT.w} y={PIT.y} width={PIT.w-6} height="78" rx="6"/><text x={PIT.x+i*PIT.w+8} y={PIT.y+72} className="gp-circuit-pit-name">{s.label}</text></g>)}
     </g>
-    {all.map(({a,x,y,size})=><g key={a.id} className={'gp-circuit-car'+(flagged(a)?' flagged':'')+(a.id===selected?' selected':'')+(inPit(a)?' done':'')} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})`} onClick={()=>onSelect(a.id)} aria-hidden="true">
-      {a.id===selected&&<circle r="15" className="gp-circuit-ring"/>}
-      <circle r="9"/>
-      <text y="3.5">{a.stage==='Stalled'?'!':initials(a)}</text>
-      {a.lap>1&&!inPit(a)&&<text y="-14" className="gp-circuit-lap">LAP {a.lap}</text>}
-    </g>)}
-  </svg>;
+  </svg>
+  <div className="gp-cars" style={{'--car-size':size.toFixed(1)+'px'}} aria-hidden="true">
+    {agents.filter(a=>a.stage!=='Queued').map(a=><div key={a.id} data-id={a.id} ref={el=>{if(el)carRefs.current[a.id]=el;else delete carRefs.current[a.id]}}
+      className={'gp-car'+(flagged(a)?' flagged':'')+(a.id===selected?' selected':'')+(inPit(a)?' done':'')} onClick={()=>onSelect(a.id)}>
+      <span>{a.stage==='Stalled'?'!':initials(a)}</span>
+      {a.lap>1&&!inPit(a)&&<em>LAP {a.lap}</em>}
+    </div>)}
+  </div>
+  </div>;
 }
