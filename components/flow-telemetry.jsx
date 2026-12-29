@@ -119,6 +119,7 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
           <linearGradient id="gpFlowAg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--teal)" stopOpacity=".22"/><stop offset="1" stopColor="var(--teal)" stopOpacity="0"/></linearGradient>
         </defs>
         {[.25,.5,.75].map(f=><line key={f} x1="0" x2={W} y1={H*f} y2={H*f} className="gp-flow-grid" vectorEffect="non-scaling-stroke"/>)}
+        <line x1={W/2} x2={W/2} y1="0" y2={H} className="gp-flow-grid v" vectorEffect="non-scaling-stroke"/>
         <path ref={refs.agArea} fill="url(#gpFlowAg)"/>
         <path ref={refs.tokArea} fill="url(#gpFlowTok)"/>
         <path ref={refs.agLine} className="gp-flow-line ag" vectorEffect="non-scaling-stroke"/>
@@ -135,6 +136,10 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
         <span>SECTOR <b>{sectorAt(hover.t)}</b></span>
       </div>}
       {!started&&<p className="gp-flow-empty">Start the race to see the flow.</p>}
+    </div>
+    {/* Time along the bottom: seconds since the start while the first minute fills, then time before now. */}
+    <div className="gp-flow-axis" aria-hidden="true">
+      {elapsed<SPAN?<><span>0s</span><span>30s</span><span>60s</span></>:<><span>60s ago</span><span>30s ago</span><span>now</span></>}
     </div>
   </section>;
 }
