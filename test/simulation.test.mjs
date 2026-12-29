@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+const firstPass=a=>{let t=a.start;for(const p of a.segments){if(p.stage==='In review')return t;t+=p.duration}return t};
 import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime,checkpoint} from '../lib/simulation.mjs';
 
 test('team size scales with spec complexity and all specs start together',()=>{
   const s=getSnapshot(0);
   assert.equal(s.tokens,0);assert.equal(s.active,0);
-  assert.deepEqual(s.teams.map(t=>t.agents.length),[7,11,9,14]);
+  assert.deepEqual(s.teams.map(t=>t.agents.length),[7,11,9,15]);
   for(const team of s.teams){
-    assert.equal(team.agents[0].role,'Planner');
+    assert.ok(team.agents[0].role.startsWith('Planner'));
     assert.ok(team.agents.every(a=>a.stage==='Queued'&&a.progress===0));
     assert.equal(Math.min(...team.agents.map(a=>a.start)),1);
   }
@@ -15,13 +16,13 @@ test('team size scales with spec complexity and all specs start together',()=>{
 
 test('builders wait for planning and research; testers and reviewers wait for predecessors',()=>{
   for(const spec of specs){
-    const planner=spec.agents[0];
+    const planners=spec.agents.filter(a=>a.role.startsWith('Planner'));
     const researchers=spec.agents.filter(a=>a.role.startsWith('Researcher'));
     const builders=spec.agents.filter(a=>a.role.startsWith('Builder'));
     const tester=spec.agents.find(a=>a.role==='Tester');
     const reviewers=spec.agents.filter(a=>a.role.startsWith('Reviewer'));
-    assert.ok(builders.every(a=>a.start>=Math.max(planner.finish,...researchers.map(r=>r.finish))));
-    assert.ok(tester.start>=Math.max(...builders.map(a=>a.finish)));
+    assert.ok(builders.every(a=>a.start>=Math.max(...planners.map(p=>p.finish),...researchers.map(r=>r.finish))));
+    assert.ok(tester.start>=Math.max(...builders.map(firstPass)));
     assert.ok(reviewers.every(a=>a.start>=tester.finish));
     assert.equal(getAgent(tester,tester.start-1).stage,'Queued');
   }
@@ -67,4 +68,19 @@ test('the human checkpoint opens while its builder is stalled',()=>{
   const agent=spec.agents.find(a=>a.id===checkpoint.agent);
   assert.equal(getAgent(agent,checkpoint.at).stage,'Stalled');
   assert.ok(checkpoint.at<maxRunTime);
+});
+
+test('review can send work back to build for a second lap before the merge gate',()=>{
+  for(const id of ['0.4','0.6']){
+    const spec=specs.find(s=>s.id===id);
+    const builder=spec.agents.find(a=>a.segments.some(p=>p.stage==='Reworking'));
+    const reviewer=spec.agents.find(a=>a.segments.some(p=>p.stage==='Sent back'));
+    const back=builder.finish-5;
+    assert.equal(getAgent(builder,back-1).stage,'In review');
+    assert.equal(getAgent(builder,back).stage,'Reworking');
+    assert.equal(getAgent(builder,back).lap,2);
+    assert.equal(getAgent(reviewer,back).stage,'Sent back');
+    assert.ok(spec.readyAt>=builder.finish);
+  }
+  assert.ok(!specs.find(s=>s.id==='0.5').agents.some(a=>a.segments.some(p=>p.stage==='Reworking')));
 });
