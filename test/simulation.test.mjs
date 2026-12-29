@@ -93,3 +93,10 @@ test('agents can be read between ticks, and position moves smoothly with time',(
   assert.ok(Math.abs((b.lapExact-a.lapExact)-(c.lapExact-b.lapExact))<1e-9);
 });
 
+
+test('tokens per second reads the same instant as active agents: zero when nobody is working',()=>{
+  assert.equal(getSnapshot(0).rate,0);
+  assert.equal(getSnapshot(maxRunTime).rate,0);
+  assert.equal(getSnapshot(maxRunTime).active,0);
+  for(let t=0;t<=maxRunTime;t+=0.5){const s=getSnapshot(t);if(s.active===0)assert.equal(s.rate,0);else assert.ok(s.rate>0)}
+});

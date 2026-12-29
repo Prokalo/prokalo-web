@@ -22,11 +22,11 @@ function spline(pts){
   return d;
 }
 
-// Tokens generated in the second before t, and agents at work at t. Works for any t, whole or not.
+// Tokens per second being generated at t, and agents at work at t. Both read the same instant,
+// so when no agent is working both are 0. Works for any t, whole or not.
 function sample(t,approvals){
   const now=getSnapshot(t,approvals);
-  const before=t>=1?getSnapshot(t-1,approvals).tokens:0;
-  return {t,tokensPerSec:Math.max(0,now.tokens-before),activeAgents:now.active};
+  return {t,tokensPerSec:now.rate,activeAgents:now.active};
 }
 
 export default function FlowTelemetry({elapsed,running,speed,approvals,status,sectorAt}){
