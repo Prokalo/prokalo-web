@@ -100,3 +100,25 @@ test('tokens per second reads the same instant as active agents: zero when nobod
   assert.equal(getSnapshot(maxRunTime).active,0);
   for(let t=0;t<=maxRunTime;t+=0.5){const s=getSnapshot(t);if(s.active===0)assert.equal(s.rate,0);else assert.ok(s.rate>0)}
 });
+
+test('every number adds up over a full run: agents to specs to the run, and the flow chart to the total',()=>{
+  for(const s of specs)for(const a of s.agents)assert.equal(a.start+a.segments.reduce((n,p)=>n+p.duration,0),a.finish);
+  let area=0;
+  for(let t=0;t<=maxRunTime;t++){
+    const S=getSnapshot(t);
+    assert.equal(S.tokens,S.teams.reduce((n,x)=>n+x.tokens,0));
+    assert.equal(S.active,S.teams.reduce((n,x)=>n+x.active,0));
+    for(const T of S.teams){
+      assert.equal(T.tokens,T.agents.reduce((n,a)=>n+a.tokens,0));
+      for(const a of T.agents){
+        // A worker counts as active exactly when it is generating tokens.
+        assert.equal(a.rate>0,!['Queued','Finished','Stalled','In review','Sent back'].includes(a.stage));
+        assert.ok(a.elapsed<=t);
+      }
+    }
+    // Each second's rate is exactly the tokens added in that second, so the chart's area is the total.
+    if(t<maxRunTime)assert.equal(getSnapshot(t+1).tokens-S.tokens,S.rate);
+    area+=S.rate;
+  }
+  assert.equal(area,getSnapshot(maxRunTime).tokens);
+});
