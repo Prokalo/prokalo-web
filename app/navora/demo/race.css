@@ -139,6 +139,8 @@
 .gp-circuit-road{fill:none;stroke:var(--race-road);stroke-width:26;stroke-linejoin:round;stroke-linecap:round}
 .gp-circuit-line{fill:none;stroke:var(--race-muted);stroke-width:1;stroke-dasharray:6 10;opacity:.35}
 .gp-circuit-tick{fill:var(--ivory);opacity:.85}
+.gp-circuit-merge-line{fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:butt;opacity:.8}
+[data-theme="light"] .gp-circuit-merge-line{stroke:#007A65}
 .gp-circuit-start-line{fill:var(--ivory)}
 .gp-circuit-stage{font:600 12px ui-monospace,monospace;letter-spacing:.16em;fill:var(--teal)}
 .gp-circuit-label{font:500 10px ui-monospace,monospace;letter-spacing:.14em;fill:var(--muted)}
