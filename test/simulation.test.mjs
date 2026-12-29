@@ -84,3 +84,10 @@ test('review can send work back to build for a second lap before the merge gate'
   }
   assert.ok(!specs.find(s=>s.id==='0.5').agents.some(a=>a.segments.some(p=>p.stage==='Reworking')));
 });
+
+test('agents can be read between ticks, and position moves smoothly with time',()=>{
+  const builder=specs[1].agents.find(a=>a.id==='builder-1');
+  const a=getAgent(builder,builder.start+2),b=getAgent(builder,builder.start+2.5),c=getAgent(builder,builder.start+3);
+  assert.ok(a.lapExact<b.lapExact&&b.lapExact<c.lapExact);
+  assert.ok(Math.abs((b.lapExact-a.lapExact)-(c.lapExact-b.lapExact))<1e-9);
+});
