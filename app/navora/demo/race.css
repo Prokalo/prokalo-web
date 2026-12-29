@@ -142,8 +142,8 @@
 .gp-circuit-stage{font:600 12px ui-monospace,monospace;letter-spacing:.16em;fill:var(--teal)}
 .gp-circuit-label{font:500 10px ui-monospace,monospace;letter-spacing:.14em;fill:var(--muted)}
 .gp-circuit-start rect{fill:var(--ivory)}
-.gp-circuit-active{fill:none;stroke:var(--teal);stroke-width:26;opacity:.16;stroke-linecap:butt}
-.gp-circuit-merge{fill:none;stroke:var(--teal);stroke-width:26;opacity:.32;stroke-linecap:butt}
+.gp-circuit-active{fill:none;stroke:var(--teal);stroke-width:26;opacity:.16;stroke-linecap:butt;stroke-linejoin:round}
+.gp-circuit-merge{fill:none;stroke:var(--teal);stroke-width:26;opacity:.32;stroke-linecap:butt;stroke-linejoin:round}
 .gp-circuit-merge.ready{animation:gp-merge 1.4s ease-in-out infinite alternate}
 .gp-circuit-merge.merged{opacity:.18}
 @keyframes gp-merge{from{opacity:.18}to{opacity:.45}}

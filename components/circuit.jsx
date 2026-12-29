@@ -2,21 +2,21 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {getAgent,maxRunTime} from '../lib/simulation.mjs';
 
-// An original harbor street-circuit layout drawn for the demo, not traced from any real track:
-// a long diagonal climb, a sweep over the top, a narrow harbor run, a tight hairpin at the far end,
-// and a return along the water.
-export const TRACK_PATH = 'M110 420 C150 360 300 160 380 90 C410 62 462 54 480 84 C520 140 590 196 650 206 C700 214 718 186 760 184 L846 182 C912 182 918 262 856 266 C780 272 708 304 640 304 C566 304 516 262 492 214 C476 182 460 150 436 132 C376 196 214 372 172 442 C156 470 96 462 110 420 Z';
+// The track is the outline of the Prokalo bolt mark, the same path as public/prokalo-mark.svg,
+// moved to sit in the left of the drawing: along the top, round the curve, through the notch,
+// down the long stroke to the tail, and back up to the start.
+export const TRACK_PATH = 'M206 16H493C555 16 597 59 597 121C597 185 552 233 491 233H360L486 120H254L193 233H330L76 484L161 302H40L206 16Z';
 
 // The lap is the factory workflow: one sector per stage, in order, ending at the merge gate.
 export const STAGES = [
-  {key:'research',label:'Research',role:'researcher',from:0,to:.15,tag:[112,250]},
-  {key:'plan',label:'Plan',role:'planner',from:.15,to:.32,tag:[452,40]},
-  {key:'build',label:'Build',role:'builder',from:.32,to:.52,tag:[790,160]},
-  {key:'test',label:'Test',role:'tester',from:.52,to:.68,tag:[640,338]},
-  {key:'review',label:'Review',role:'reviewer',from:.68,to:.88,tag:[318,296]},
+  {key:'research',label:'Research',role:'researcher',from:0,to:.12,tag:[290,64]},
+  {key:'plan',label:'Plan',role:'planner',from:.12,to:.3,tag:[616,130]},
+  {key:'build',label:'Build',role:'builder',from:.3,to:.53,tag:[300,186]},
+  {key:'test',label:'Test',role:'tester',from:.53,to:.73,tag:[236,392]},
+  {key:'review',label:'Review',role:'reviewer',from:.73,to:.88,tag:[0,352]},
 ];
 // The last sector, after review, is the merge gate: it opens once every agent has finished.
-export const MERGE={key:'merge',label:'Merge',from:.88,to:1,tag:[36,354]};
+export const MERGE={key:'merge',label:'Merge',from:.88,to:1,tag:[0,150]};
 export const stageOf=agent=>STAGES.find(s=>s.role===agent.id.split('-')[0])||STAGES[4];
 // Agents that have handed off their work, for now or for good, wait in the pit lane.
 export const inPit=agent=>['Finished','In review','Sent back'].includes(agent.stage);
@@ -24,7 +24,9 @@ export const flagged=agent=>agent.stage==='Reworking'||agent.stage==='Stalled';
 export const initials=agent=>agent.role.split(' ').map(w=>/\d/.test(w)?w:w[0]).join('').slice(0,2);
 
 // Pit lane below the circuit, where agents that have handed off their work park, grouped by stage.
-const PIT={x:432,y:404,w:98,gap:17};
+// The boxes stack down the right of the drawing, beside the mark.
+const PIT={x:684,y:40,w:256,h:70,step:80,gap:17};
+const pitBox=i=>({x:PIT.x,y:PIT.y+i*PIT.step});
 
 // Positions of every car at time t, in the circuit's own 960 x 500 drawing units.
 function layout(agents,at,place,scale){
@@ -37,9 +39,9 @@ function layout(agents,at,place,scale){
       const [x,y]=place(s.from+(s.to-s.from)*(.06+.88*a.lapExact),((k%3)-1)*6*scale);
       out[a.id]={x,y,k:1};
     });
-    const pitScale=Math.min(scale,1.5),per=Math.max(1,Math.floor((PIT.w-10)/(PIT.gap*pitScale))),i=STAGES.indexOf(s);
+    const pitScale=Math.min(scale,1.5),per=Math.max(1,Math.floor((PIT.w-20)/(PIT.gap*pitScale))),b=pitBox(STAGES.indexOf(s));
     agents.filter(a=>stageOf(a)===s&&inPit(a)).forEach((a,k)=>{
-      out[a.id]={x:PIT.x+i*PIT.w+11*pitScale+(k%per)*PIT.gap*pitScale,y:PIT.y+14+Math.floor(k/per)*PIT.gap*pitScale,k:.8*pitScale/scale};
+      out[a.id]={x:b.x+12*pitScale+(k%per)*PIT.gap*pitScale,y:b.y+14+Math.floor(k/per)*PIT.gap*pitScale,k:.8*pitScale/scale};
     });
   }
   return out;
@@ -66,7 +68,8 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
   },[]);
   const at=f=>{const n=1200,g=((f%1)+1)%1*n,i=Math.min(n-1,Math.floor(g)),k=g-i,T=lut.current;
     return [T[i*2]+(T[i*2+2]-T[i*2])*k,T[i*2+1]+(T[i*2+3]-T[i*2+1])*k]};
-  const place=(f,lane)=>{const [x,y]=at(f),[x2,y2]=at(f+.002);const dx=x2-x,dy=y2-y,m=Math.hypot(dx,dy)||1;return [x+(-dy/m)*lane,y+(dx/m)*lane]};
+  // The lane offset follows the road's direction averaged over a short stretch, so cars round the mark's sharp corners without swinging.
+  const place=(f,lane)=>{const [x,y]=at(f),[x1,y1]=at(f-.008),[x2,y2]=at(f+.008);const dx=x2-x1,dy=y2-y1,m=Math.hypot(dx,dy)||1;return [x+(-dy/m)*lane,y+(dx/m)*lane]};
   // One animation loop: a clock that runs at the race speed, and every car moved to where it is at that instant.
   useEffect(()=>{
     if(!len)return;
@@ -110,7 +113,7 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
   const mergeState=gate==='Approval'?'ready':gate==='Approved'?'merged':'';
   const size=18*(box.w/960)*box.scale+4;
   return <div className="gp-circuit-stack">
-  <svg ref={svgRef} className="gp-circuit" viewBox="0 0 960 500" role="img" aria-label="Factory circuit: each agent is a car that runs through its stage, research, plan, build, test and review, and the last sector opens for merge once review passes">
+  <svg ref={svgRef} className="gp-circuit" viewBox="0 0 960 500" role="img" aria-label="Factory circuit in the shape of the Prokalo mark: each agent is a car that runs through its stage, research, plan, build, test and review, and the last sector opens for merge once review passes">
     <path d={TRACK_PATH} className="gp-circuit-kerb"/>
     <path d={TRACK_PATH} className="gp-circuit-road" ref={pathRef}/>
     {len>0&&STAGES.filter(s=>active.has(s.key)).map(s=><path key={s.key} d={TRACK_PATH} className="gp-circuit-active" strokeDasharray={sector(s)} strokeDashoffset={-len*s.from}/>)}
@@ -122,10 +125,10 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
       // Agents not yet started stay off the track; the stage label counts them instead.
       return <text key={s.key} x={s.tag[0]} y={s.tag[1]} className={'gp-circuit-stage'+(active.has(s.key)?' active':'')}>{s.label.toUpperCase()}{waiting>0&&<tspan className="gp-circuit-waiting" x={s.tag[0]} dy="15">{waiting} waiting</tspan>}</text>;})}
     <text x={MERGE.tag[0]} y={MERGE.tag[1]} className={'gp-circuit-stage merge '+mergeState}>MERGE<tspan className="gp-circuit-waiting" x={MERGE.tag[0]} dy="15">{mergeState==='ready'?'Ready to merge':mergeState==='merged'?'Merged':'Opens after review'}</tspan></text>
-    <g className="gp-circuit-start" transform="translate(110 420) rotate(36)"><rect x="-17" y="-3" width="34" height="6"/></g>
+    <g className="gp-circuit-start" transform="translate(206 16) rotate(90)"><rect x="-17" y="-3" width="34" height="6"/></g>
     <g className="gp-circuit-pit">
-      <text x={PIT.x} y={PIT.y-8} className="gp-circuit-label">HANDED OFF</text>
-      {STAGES.map((s,i)=><g key={s.key}><rect x={PIT.x+i*PIT.w} y={PIT.y} width={PIT.w-6} height="78" rx="6"/><text x={PIT.x+i*PIT.w+8} y={PIT.y+72} className="gp-circuit-pit-name">{s.label}</text></g>)}
+      <text x={PIT.x} y={PIT.y-10} className="gp-circuit-label">HANDED OFF</text>
+      {STAGES.map((s,i)=>{const b=pitBox(i);return <g key={s.key}><rect x={b.x} y={b.y} width={PIT.w} height={PIT.h} rx="6"/><text x={b.x+10} y={b.y+PIT.h-8} className="gp-circuit-pit-name">{s.label}</text></g>;})}
     </g>
   </svg>
   <div className="gp-cars" style={{'--car-size':size.toFixed(1)+'px'}} aria-hidden="true">
