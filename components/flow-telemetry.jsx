@@ -22,11 +22,11 @@ function spline(pts){
   return d;
 }
 
-// Tokens generated in the second before t, and agents at work at t. Works for any t, whole or not.
+// Tokens per second being generated at t, and agents at work at t. Both read the same instant,
+// so when no agent is working both are 0. Works for any t, whole or not.
 function sample(t,approvals){
   const now=getSnapshot(t,approvals);
-  const before=t>=1?getSnapshot(t-1,approvals).tokens:0;
-  return {t,tokensPerSec:Math.max(0,now.tokens-before),activeAgents:now.active};
+  return {t,tokensPerSec:now.rate,activeAgents:now.active};
 }
 
 export default function FlowTelemetry({elapsed,running,speed,approvals,status,sectorAt}){
@@ -102,10 +102,10 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
     if(hoverRef.current!==k){hoverRef.current=k;setHover(sample(k,approvals))}
   };
   const muted=status==='approval'||status==='checkpoint';
-  const tag=muted?'AWAITING APPROVAL':status==='stalled'?'STALLED':running?'LIVE':'PAUSED';
+  const tag=status==='checkpoint'?'NEEDS YOUR INPUT':status==='approval'?'AWAITING APPROVAL':status==='stalled'?'STALLED':running?'LIVE':'PAUSED';
   return <section className={'gp-flow'+(muted?' muted':'')} aria-label="Flow telemetry: tokens per second and active workers over the last 60 seconds">
     <header className="gp-flow-head">
-      <span className="gp-flow-title">FLOW TELEMETRY<em className={'gp-flow-tag '+(muted?'approval':status==='stalled'?'stalled':running?'live':'')}>{tag}</em></span>
+      <span className="gp-flow-title">FLOW TELEMETRY<small>ALL SPECS</small><em className={'gp-flow-tag '+(status==='approval'?'gate':status==='checkpoint'?'approval':status==='stalled'?'stalled':running?'live':'')}>{tag}</em></span>
       <span className="gp-flow-pills">
         <span className="gp-flow-pill tok"><i/>TOK/S <b ref={refs.tokVal}>0</b></span>
         <span className="gp-flow-pill ag"><i/>WORKERS <b ref={refs.agVal}>0</b></span>
