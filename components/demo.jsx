@@ -7,6 +7,8 @@ import Circuit,{STAGES,stageOf,flagged,initials} from './circuit.jsx';
 import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
+// Compact token counts for the timing list: 950, 1.2K, 14K.
+const short=n=>n<1000?String(n):n<10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':Math.round(n/1000)+'K';
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
 const started=a=>a.stage!=='Queued'&&a.elapsed>0;
 const pace=a=>started(a)?a.progress/a.elapsed:0;
@@ -135,7 +137,7 @@ export default function Demo(){
                 <span>{statusOf(a)}</span>
               </button>
               <span className="gp-lap" role="progressbar" aria-label={a.role+' lap progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.lapProgress}><b>{a.lap>1?'Lap '+a.lap+' · ':''}{a.lapProgress}%</b><i><i style={{width:a.lapProgress+'%'}}/></i></span>
-              <span className="gp-gap">{a.stage==='Queued'?'—':formatTime(a.elapsed)}</span>
+              <span className="gp-gap">{a.stage==='Queued'?'—':<>{formatTime(a.elapsed)}<small>{short(a.tokens)} tokens</small></>}</span>
             </li>)}</ol>
           </section>)}
         </div>

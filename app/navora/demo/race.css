@@ -188,7 +188,7 @@
 .gp-tower-stage h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:9px 12px;border-bottom:1px solid var(--line);font:600 11px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
 .gp-tower-stage h3 small{font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--muted);font-weight:500}
 .gp-tower ol{list-style:none;margin:0;padding:0}
-.gp-tower li{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.gp-tower li{display:grid;grid-template-columns:minmax(0,1fr) 92px 66px;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
 .gp-tower li:first-child{border-top:0}
 .gp-tower li.inspected{background:var(--surface-raised)}
 .gp-tower .gp-agent-label{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;background:none;border:0;padding:0;min-width:0;color:inherit;cursor:pointer}
@@ -205,10 +205,12 @@
 .gp-lap>i{display:block;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .gp-lap>i>i{display:block;height:100%;background:var(--teal);transition:width .35s ease}
 .gp-tower li.flagged .gp-lap>i>i{background:var(--race-amber)}
-.gp-gap{font:500 11px ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap}
+.gp-gap{font:500 11px ui-monospace,monospace;color:var(--muted);text-align:right;white-space:nowrap;display:flex;flex-direction:column;gap:3px}
+.gp-gap small{font-size:10px;color:var(--ivory);opacity:.8}
+[data-theme="light"] .gp-gap small{color:#26332E}
 @media(max-width:1000px){.gp-race{grid-template-columns:1fr}.gp-tower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:640px){.gp-tower{display:flex;align-items:stretch}}
-@media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:minmax(0,1fr) 78px 40px;gap:7px;padding:8px 10px}.gp-circuit-label,.gp-circuit-pit-name{display:none}}
+@media(max-width:500px){.gp-circuit-wrap{padding:4px}.gp-tower li{grid-template-columns:minmax(0,1fr) 70px 62px;gap:7px;padding:8px 10px}.gp-circuit-label,.gp-circuit-pit-name{display:none}}
 @media(prefers-reduced-motion:reduce){.gp-circuit-merge.ready{animation:none}.gp-car.flagged{animation:none}.gp-lap>i>i{transition:none}}
 [data-theme="light"] .gp-circuit{--car:#26332E;--car-text:#FFFFFF}
 [data-theme="light"] .gp-initials{background:#26332E;color:#FFFFFF}
