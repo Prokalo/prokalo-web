@@ -1,26 +1,58 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {getSnapshot,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import FlowTelemetry from './flow-telemetry.jsx';
 import SignalBand from './signal-band.jsx';
+import Circuit,{STAGES,stageOf,flagged,initials} from './circuit.jsx';
 import {emitPulse} from '../lib/ledger-pulse.js';
 
 const fmt=n=>n.toLocaleString('en-US');
+// Compact token counts for the timing list: 950, 1.2K, 14K.
+const short=n=>n<1000?String(n):n<10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':Math.round(n/1000)+'K';
 const teamLabels={Queued:'Queued',Racing:'In progress',Approval:'Ready for approval',Approved:'Approved'};
-function getTone(agent){
-  if(agent.stage==='Stalled')return 'amber';
-  if(agent.stage==='Finished')return 'emerald';
-  if(agent.stage==='Reworking'||agent.stage==='Verifying'||agent.kind==='reviewing')return 'lime';
-  if(agent.kind==='testing')return 'ivory';
-  return 'teal';
+const started=a=>a.stage!=='Queued'&&a.elapsed>0;
+const pace=a=>started(a)?a.progress/a.elapsed:0;
+// The timing tower groups cars by the stage they run, so each sector of the track has its own block.
+function stageGroups(agents){
+  return STAGES.map(s=>{
+    const cars=agents.filter(a=>stageOf(a)===s);
+    const best=cars.length>1?cars.filter(started).sort((p,q)=>pace(q)-pace(p))[0]:null;
+    return {s,cars,best,done:cars.filter(a=>a.stage==='Finished').length};
+  }).filter(g=>g.cars.length);
+}
+function statusOf(a){
+  if(a.stage==='Reworking')return 'Sent back from review';
+  if(a.stage==='In review')return 'Handed off to review';
+  if(a.stage==='Sent back')return 'Waiting on rework';
+  return a.stage;
 }
 
-function RaceCar({agent}){
-  return <div className={'race-car '+getTone(agent)+(agent.stage==='Queued'?' queued':'')} style={{left:agent.progress+'%',transform:`translateX(-${agent.progress}%)`}} aria-hidden="true">
-    <i className="wheel wheel-rear-top"/><i className="wheel wheel-rear-bottom"/>
-    <i className="wheel wheel-front-top"/><i className="wheel wheel-front-bottom"/>
-    <i className="rear-wing"/><i className="car-body"/><i className="car-cockpit"/><i className="front-wing"/>
-    {agent.stage==='Stalled'&&<i className="car-stall">!</i>}
+// Where the spec as a whole is: the furthest stage any of its agents has reached, then the merge gate.
+function specSector(team){
+  if(team.stage==='Approval')return ['Merge','Ready to merge'];
+  if(team.stage==='Approved')return ['Merge','Merged'];
+  if(team.stage==='Queued')return [STAGES[0].label,'Stage 1 of 5 · starting'];
+  const i=Math.max(...team.agents.filter(a=>a.stage!=='Queued').map(a=>STAGES.indexOf(stageOf(a))));
+  const back=team.agents.some(a=>a.stage==='Reworking');
+  return [STAGES[i].label,back?(i+1)+' of 5 · rework':'Stage '+(i+1)+' of 5'];
+}
+
+// Telemetry: the spec's current sector, then the selected agent's lap, speed and time on track.
+function Telemetry({agent,spec,team}){
+  const plan=specs.find(s=>s.id===spec).agents.find(a=>a.id===agent.id);
+  const rate=plan.segments.find(x=>x.stage===agent.stage)?.rate??0;
+  const [sectorName,sectorNote]=specSector(team);
+  const cells=[
+    ['Sector',sectorName,sectorNote],
+    ['Lap',agent.lap,agent.lap>1?'Second pass after review':'First pass'],
+    ['Lap progress',agent.lapProgress+'%',statusOf(agent)],
+    ['Speed',agent.stage==='Finished'||agent.stage==='Queued'?0:rate,'tokens per second'],
+    ['On track',formatTime(agent.elapsed),'time since dispatch'],
+    ['Tokens',fmt(agent.tokens),'simulated'],
+  ];
+  return <div className="gp-telemetry" aria-label={agent.role+' telemetry'}>
+    {cells.map(([k,v,note])=><div key={k} className={'gp-sector'+(k==='Lap progress'&&flagged(agent)?' flagged':'')+(k==='Sector'?' spec'+(team.stage==='Approval'?' ready':''):'')}><span>{k}</span><strong>{v}</strong><small>{note}</small></div>)}
   </div>;
 }
 
@@ -94,15 +126,33 @@ export default function Demo(){
     <section className="gp-team" aria-label={'Specification '+team.id+' execution team'}>
       <div className="gp-team-head"><div><h2>SPEC-{team.id}</h2><p>{team.agents.length} agents · Execution team <span className="gp-team-title">· {team.title}</span></p></div><div className="gp-team-score"><strong>{team.progress}%</strong><span>{team.finished}/{team.agents.length} finished</span></div></div>
       <div className="gp-team-progress" role="progressbar" aria-label={'Specification '+team.id+' team progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={team.progress}><i style={{width:team.progress+'%'}}/></div>
-      <div className="gp-track-header"><span/><div><span>START</span><span>FINISH <i className="gp-flag"/></span></div><span>PROGRESS</span></div>
-      <div className="gp-lanes">
-        {team.agents.map(a=><div key={a.id} className={'gp-lane'+(selectedAgent===a.id?' inspected':'')}>
-          <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}><strong>{a.role}</strong><span className={a.stage==='Queued'?'':getTone(a)}>{a.stage}</span></button>
-          <div className={'gp-track '+getTone(a)} role="progressbar" aria-label={a.role+' progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress}>
-            <div className="gp-road"/><div className="gp-car-course"><RaceCar agent={a}/></div><div className="gp-finish" aria-hidden="true"/>
+      <div className="gp-race">
+        <div className="gp-race-main">
+          <div className="gp-circuit-wrap"><Circuit plans={specs.find(s=>s.id===team.id).agents} elapsed={elapsed} running={running&&checkpoint!=='pending'} speed={speed} selected={selectedAgent} onSelect={setSelectedAgent} gate={team.stage}/>
+            <ul className="gp-legend" aria-label="How to read the circuit">
+              <li><i className="gp-dot active" aria-hidden="true"/>Sector with work in progress</li>
+              <li><i className="gp-dot flagged" aria-hidden="true"/>Blocked, or sent back from review</li>
+              <li><i className="gp-dot fastest" aria-hidden="true"/>Fastest in its stage</li>
+            </ul>
           </div>
-          <div className="gp-agent-progress"><strong>{a.progress}%</strong><span>{fmt(a.tokens)} t · {formatTime(a.elapsed)}</span></div>
-        </div>)}
+          <p className="gp-telemetry-title"><span>TELEMETRY</span> SPEC-{team.id} / {agent.role}</p>
+          <Telemetry spec={team.id} agent={agent} team={team}/>
+          <FlowTelemetry elapsed={elapsed} speed={speed} approvals={approvals} running={running&&checkpoint!=='pending'} status={checkpoint==='pending'?'checkpoint':waiting>0?'approval':stalled>0?'stalled':'running'} sectorAt={t=>specSector(getTeam(specs.find(s=>s.id===team.id),t,approvals[team.id]))[0]}/>
+        </div>
+        <div className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
+          {stageGroups(team.agents).map(({s,cars,best,done})=><section key={s.key} className="gp-tower-stage" aria-label={s.label+' stage'}>
+            <h3><span>{s.label}</span><small>{done}/{cars.length} done</small></h3>
+            <ol>{cars.map(a=><li key={a.id} className={(selectedAgent===a.id?'inspected':'')+(flagged(a)?' flagged':'')}>
+              <button className="gp-agent-label" aria-pressed={selectedAgent===a.id} onClick={()=>setSelectedAgent(a.id)}>
+                <b className="gp-initials" aria-hidden="true">{a.stage==='Stalled'?'!':initials(a)}</b>
+                <strong>{a.role}{a===best&&<em className="gp-fastest">Fastest</em>}</strong>
+                <span>{statusOf(a)}</span>
+              </button>
+              <span className="gp-lap" role="progressbar" aria-label={a.role+' lap progress'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.lapProgress}><b>{a.lap>1?'Lap '+a.lap+' · ':''}{a.lapProgress}%</b><i><i style={{width:a.lapProgress+'%'}}/></i></span>
+              <span className="gp-gap">{a.stage==='Queued'?'—':<>{formatTime(a.elapsed)}<small>{short(a.tokens)} tokens</small></>}</span>
+            </li>)}</ol>
+          </section>)}
+        </div>
       </div>
       <div className="gp-gate"><button className={'button '+(team.stage==='Approval'?'primary':'secondary')} onClick={approve} disabled={team.stage!=='Approval'}>{team.stage==='Approved'?'Merge approved ✓':'Approve merge'}</button><span>{team.stage==='Approved'?'Simulated human approval recorded.':team.stage==='Approval'?`All ${team.agents.length} agents finished. Awaiting human approval.`:`Merge is locked until all ${team.agents.length} agents finish.`}</span></div>
     </section>
@@ -110,8 +160,8 @@ export default function Demo(){
     <section className="gp-detail" aria-label="Factory floor">
       <article><p className="eyebrow">FACTORY FLOOR / ALL SPECS</p><h2>Where work is right now</h2>
         <div className="gp-agent-stats">
-          {['Research','Plan','Build','Review','Done'].map(step=>{
-            const kinds={Research:['Researching'],Plan:['Planning'],Build:['Building','Reworking','Stalled'],Review:['Testing','Reviewing','Verifying'],Done:['Finished']}[step];
+          {['Research','Plan','Build','Test','Review','Done'].map(step=>{
+            const kinds={Research:['Researching'],Plan:['Planning'],Build:['Building','Reworking','Stalled'],Test:['Testing'],Review:['Reviewing','Verifying','Sent back','Re-reviewing'],Done:['Finished']}[step];
             const n=teams.flatMap(t=>t.agents).filter(a=>kinds.includes(a.stage)).length;
             return <div key={step}><span>{step}</span><strong>{n}</strong></div>;
           })}
