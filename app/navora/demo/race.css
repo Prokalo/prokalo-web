@@ -180,6 +180,9 @@
 .gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-sector.flagged strong,.gp-sector.flagged small{color:var(--race-amber)}
+.gp-sector.spec strong{color:var(--teal)}
+.gp-sector.spec.ready{background:color-mix(in srgb,var(--teal),transparent 88%)}
+[data-theme="light"] .gp-sector.spec strong{color:#007A65}
 @media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}
 
 /* Timing tower: one block per stage, in the same order as the sectors on the track. */

@@ -21,6 +21,7 @@ test('builders wait for planning and research; testers and reviewers wait for pr
     const builders=spec.agents.filter(a=>a.role.startsWith('Builder'));
     const tester=spec.agents.find(a=>a.role==='Tester');
     const reviewers=spec.agents.filter(a=>a.role.startsWith('Reviewer'));
+    assert.ok(planners.every(p=>p.start>=Math.max(...researchers.map(r=>r.finish))));
     assert.ok(builders.every(a=>a.start>=Math.max(...planners.map(p=>p.finish),...researchers.map(r=>r.finish))));
     assert.ok(tester.start>=Math.max(...builders.map(firstPass)));
     assert.ok(reviewers.every(a=>a.start>=tester.finish));

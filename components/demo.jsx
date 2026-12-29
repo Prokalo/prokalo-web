@@ -27,13 +27,23 @@ function statusOf(a){
   return a.stage;
 }
 
-// Telemetry for one agent: where it is on its lap, how fast it is going and how long it has run.
-function Telemetry({agent,spec}){
+// Where the spec as a whole is: the furthest stage any of its agents has reached, then the merge gate.
+function specSector(team){
+  if(team.stage==='Approval')return ['Merge','Ready to merge'];
+  if(team.stage==='Approved')return ['Merge','Merged'];
+  if(team.stage==='Queued')return [STAGES[0].label,'Stage 1 of 5 · starting'];
+  const i=Math.max(...team.agents.filter(a=>a.stage!=='Queued').map(a=>STAGES.indexOf(stageOf(a))));
+  const back=team.agents.some(a=>a.stage==='Reworking');
+  return [STAGES[i].label,back?(i+1)+' of 5 · rework':'Stage '+(i+1)+' of 5'];
+}
+
+// Telemetry: the spec's current sector, then the selected agent's lap, speed and time on track.
+function Telemetry({agent,spec,team}){
   const plan=specs.find(s=>s.id===spec).agents.find(a=>a.id===agent.id);
   const rate=plan.segments.find(x=>x.stage===agent.stage)?.rate??0;
-  const stage=stageOf(agent);
+  const [sectorName,sectorNote]=specSector(team);
   const cells=[
-    ['Sector',stage.label,'Stage '+(STAGES.indexOf(stage)+1)+' of 5'],
+    ['Sector',sectorName,sectorNote],
     ['Lap',agent.lap,agent.lap>1?'Second pass after review':'First pass'],
     ['Lap progress',agent.lapProgress+'%',statusOf(agent)],
     ['Speed',agent.stage==='Finished'||agent.stage==='Queued'?0:rate,'tokens per second'],
@@ -41,7 +51,7 @@ function Telemetry({agent,spec}){
     ['Tokens',fmt(agent.tokens),'simulated'],
   ];
   return <div className="gp-telemetry" aria-label={agent.role+' telemetry'}>
-    {cells.map(([k,v,note])=><div key={k} className={'gp-sector'+(k==='Lap progress'&&flagged(agent)?' flagged':'')}><span>{k}</span><strong>{v}</strong><small>{note}</small></div>)}
+    {cells.map(([k,v,note])=><div key={k} className={'gp-sector'+(k==='Lap progress'&&flagged(agent)?' flagged':'')+(k==='Sector'?' spec'+(team.stage==='Approval'?' ready':''):'')}><span>{k}</span><strong>{v}</strong><small>{note}</small></div>)}
   </div>;
 }
 
@@ -125,7 +135,7 @@ export default function Demo(){
             </ul>
           </div>
           <p className="gp-telemetry-title"><span>TELEMETRY</span> SPEC-{team.id} / {agent.role}</p>
-          <Telemetry spec={team.id} agent={agent}/>
+          <Telemetry spec={team.id} agent={agent} team={team}/>
         </div>
         <div className="gp-tower" aria-label={'SPEC-'+team.id+' timing tower'}>
           {stageGroups(team.agents).map(({s,cars,best,done})=><section key={s.key} className="gp-tower-stage" aria-label={s.label+' stage'}>
