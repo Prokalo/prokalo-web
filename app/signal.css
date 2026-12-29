@@ -185,7 +185,8 @@
 /* Law of common region: the demo shares the same content width as the header, footer and every other page. */
 .gp-page .grand-prix{width:var(--shell)}
 /* Law of proximity: the five factory stages read as one row, not three plus two. */
-.gp-page .gp-agent-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gp-page .gp-agent-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:500px){.gp-page .gp-agent-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* The line under each page head runs at the content width, like the header line. */
 .sg-band{border-bottom:0}
 .sg-band::after{content:"";position:absolute;left:50%;bottom:0;width:var(--shell);height:1px;transform:translateX(-50%);background:var(--line)}
