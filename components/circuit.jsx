@@ -73,18 +73,20 @@ export default function Circuit({plans,elapsed,running,speed,selected,onSelect,g
   // One animation loop: a clock that runs at the race speed, and every car moved to where it is at that instant.
   useEffect(()=>{
     if(!len)return;
-    let raf,last=performance.now(),t=live.current.elapsed,shownPlans=null;const shown={};
+    let raf,last=performance.now(),t=live.current.elapsed,prevElapsed=live.current.elapsed,shownPlans=null;const shown={};
     const step=now=>{
       const L=live.current,dt=Math.min(.1,(now-last)/1000);last=now;
       if(L.running){
         t+=L.speed*dt;
         // Stay within a tick of the simulation: ease back if a tick is late, catch up after Advance.
-        if(t>L.elapsed+L.speed*1.25)t=L.elapsed+L.speed*1.25;
+        // The motion is read from the simulation itself, so the clock may run up to a few ticks ahead when a tick is late.
+        if(t>L.elapsed+L.speed*3)t=L.elapsed+L.speed*3;
         if(t<L.elapsed-L.speed)t+=(L.elapsed-t)*Math.min(1,dt*6);
         t=Math.min(t,maxRunTime);
       }else if(t<L.elapsed){t+=Math.max(L.speed*dt,(L.elapsed-t)*Math.min(1,dt*6));t=Math.min(t,L.elapsed)}
-      // Reset, or work sent back by you, goes straight back in time.
-      if(t>L.elapsed+L.speed*1.3)t=L.elapsed;
+      // Reset, or a checkpoint sent back, moves the simulation back: follow it at once.
+      if(L.elapsed<prevElapsed)t=L.elapsed;
+      prevElapsed=L.elapsed;
       if(shownPlans!==L.plans){shownPlans=L.plans;for(const k in shown)delete shown[k]}
       const f=L.box.w/960,pos=layout(L.plans.map(p=>getAgent(p,t)),at,place,L.box.scale);
       for(const [id,target] of Object.entries(pos)){

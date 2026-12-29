@@ -39,25 +39,29 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
   const started=elapsed>0;
 
   useEffect(()=>{
-    let raf,last=performance.now(),t=live.current.elapsed,cache=new Map(),cacheFor=live.current.approvals;
+    let raf,last=performance.now(),t=live.current.elapsed,prevElapsed=live.current.elapsed,cache=new Map(),cacheFor=live.current.approvals;
     let sTok=600,sAg=6;
     const step=now=>{
       const L=live.current,dt=Math.min(.1,(now-last)/1000);last=now;
       // The same clock as the cars: race speed, never more than a tick ahead, back in time at once on reset.
       if(L.running){
         t+=L.speed*dt;
-        if(t>L.elapsed+L.speed*1.25)t=L.elapsed+L.speed*1.25;
+        // The motion is read from the simulation itself, so the clock may run up to a few ticks ahead when a tick is late.
+        if(t>L.elapsed+L.speed*3)t=L.elapsed+L.speed*3;
         if(t<L.elapsed-L.speed)t+=(L.elapsed-t)*Math.min(1,dt*6);
         t=Math.min(t,maxRunTime);
       }else if(t<L.elapsed){t+=Math.max(L.speed*dt,(L.elapsed-t)*Math.min(1,dt*6));t=Math.min(t,L.elapsed)}
-      if(t>L.elapsed+L.speed*1.3)t=L.elapsed;
+      // Reset, or a checkpoint sent back, moves the simulation back: follow it at once.
+      if(L.elapsed<prevElapsed)t=L.elapsed;
+      prevElapsed=L.elapsed;
       if(cacheFor!==L.approvals){cache=new Map();cacheFor=L.approvals}
       const bucket=k=>{let b=cache.get(k);if(!b){b=sample(k,L.approvals);cache.set(k,b)}return b};
       // Whole seconds in the window, then the live point at this exact instant.
       const pts=[];
       for(let k=Math.max(0,Math.ceil(t-SPAN));k<=Math.floor(t);k++)pts.push(bucket(k));
       if(t>Math.floor(t)+1e-3)pts.push(sample(t,L.approvals));
-      const x=p=>W-(t-p.t)*(W/SPAN);
+      // Until a full minute has run, the waves grow from the left edge; after that they scroll.
+      const off=Math.max(0,t-SPAN),x=p=>(p.t-off)*(W/SPAN);
       // The vertical scale eases toward the window's peak, so it never jumps.
       const tTok=Math.max(600,...pts.map(p=>p.tokensPerSec))*1.15,tAg=Math.max(6,...pts.map(p=>p.activeAgents))*1.15;
       sTok+=(tTok-sTok)*Math.min(1,dt*3);sAg+=(tAg-sAg)*Math.min(1,dt*3);
@@ -69,16 +73,17 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
       if(R.tokLine.current){
         R.tokLine.current.setAttribute('d',tokD);R.agLine.current.setAttribute('d',agD);
         R.tokArea.current.setAttribute('d',area(tok,tokD));R.agArea.current.setAttribute('d',area(ag,agD));
-        const lp=pts.at(-1),ph=R.tokDot.current.parentNode.clientHeight;
+        const lp=pts.at(-1),box=R.tokDot.current.parentNode,ph=box.clientHeight,pw=box.clientWidth;
         if(lp&&pts.length>1){
-          R.tokDot.current.style.transform=`translate3d(0,${(y(lp.tokensPerSec,sTok)/H*ph).toFixed(1)}px,0)`;
-          R.agDot.current.style.transform=`translate3d(0,${(y(lp.activeAgents,sAg)/H*ph).toFixed(1)}px,0)`;
+          const dx=(x(lp)/W*pw).toFixed(1);
+          R.tokDot.current.style.transform=`translate3d(${dx}px,${(y(lp.tokensPerSec,sTok)/H*ph).toFixed(1)}px,0)`;
+          R.agDot.current.style.transform=`translate3d(${dx}px,${(y(lp.activeAgents,sAg)/H*ph).toFixed(1)}px,0)`;
           R.tokDot.current.style.opacity=R.agDot.current.style.opacity='1';
           R.tokVal.current.textContent=fmt(lp.tokensPerSec);R.agVal.current.textContent=String(lp.activeAgents);
         }else{R.tokDot.current.style.opacity=R.agDot.current.style.opacity='0';R.tokVal.current.textContent='0';R.agVal.current.textContent='0'}
         // The hover line stays on its second as the waves scroll under it.
         const hk=hoverRef.current;
-        if(hk!==null&&hk>=t-SPAN&&hk<=t){const hx=W-(t-hk)*(W/SPAN);
+        if(hk!==null&&hk>=off&&hk<=t){const hx=(hk-off)*(W/SPAN);
           R.cross.current.setAttribute('x1',hx);R.cross.current.setAttribute('x2',hx);R.cross.current.style.opacity='1';
           if(R.tip.current){R.tip.current.style.left=(hx/W*100)+'%';R.tip.current.classList.toggle('left',hx>W*.5)}}
         else R.cross.current.style.opacity='0';
@@ -92,7 +97,7 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
 
   const pick=e=>{
     const r=e.currentTarget.getBoundingClientRect(),t=live.current.t??elapsed;
-    const k=Math.round(t-(1-(e.clientX-r.left)/r.width)*SPAN);
+    const k=Math.round(Math.max(0,t-SPAN)+(e.clientX-r.left)/r.width*SPAN);
     if(k<0||k>Math.floor(t)){hoverRef.current=null;setHover(null);return}
     if(hoverRef.current!==k){hoverRef.current=k;setHover(sample(k,approvals))}
   };
@@ -106,7 +111,7 @@ export default function FlowTelemetry({elapsed,running,speed,approvals,status,se
         <span className="gp-flow-pill ag"><i/>WORKERS <b ref={refs.agVal}>0</b></span>
       </span>
     </header>
-    <p className="gp-flow-about">The <b className="tok">emerald wave</b> is how many tokens all agents produce each second. It rises when many agents are writing at once and falls when work hands off or waits on review. The <b className="ag">teal wave</b> is how many agents are working right now. When both move together, work is flowing in parallel. A drop or a flat line means the factory is stalled or waiting on a person.</p>
+    <p className="gp-flow-about"><b className="tok">Emerald</b> is tokens produced per second, and <b className="ag">teal</b> is how many agents are working. Rising together means work is flowing in parallel. A drop or a flat line means the factory is stalled or waiting on you.</p>
     <div className="gp-flow-plot" onPointerMove={pick} onPointerLeave={()=>{hoverRef.current=null;setHover(null)}}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
