@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,LIMITS,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
 import FlowTelemetry from './flow-telemetry.jsx';
 import SignalBand from './signal-band.jsx';
 import Circuit,{STAGES,stageOf,flagged,initials} from './circuit.jsx';
@@ -46,12 +46,15 @@ function specSector(team){
 // Telemetry: the spec's current sector, then the selected agent's lap, speed and time on track.
 function Telemetry({agent,spec,team}){
   const [sectorName,sectorNote]=specSector(team);
+  // Top row: where the agent is. Bottom row: what it has used, against Navora's limits.
   const cells=[
     ['Sector',sectorName,sectorNote],
-    ['Lap',agent.lap,agent.lap>1?'Second pass after review':'First pass'],
+    ['Attempt',agent.lap+' of '+LIMITS.maxAttempts,agent.lap>1?'Retry '+(agent.lap-1)+' of '+(LIMITS.maxAttempts-1)+', after review':'First try'],
     ['Lap progress',agent.lapProgress+'%',statusOf(agent)],
-    ['Speed',agent.rate,'tokens per second'],
     ['On track',formatTime(agent.elapsed),'time since dispatch'],
+    ['Steps',agent.steps+' / '+LIMITS.maxSteps,'model steps this attempt'],
+    ['Tool calls',agent.toolCalls+' / '+LIMITS.maxToolCalls,'this attempt'],
+    ['Speed',agent.rate,'tokens per second'],
     ['Tokens',fmt(agent.tokens),'simulated'],
   ];
   return <div className="gp-telemetry" aria-label={agent.role+' telemetry'}>
