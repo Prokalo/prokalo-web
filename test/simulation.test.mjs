@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 const firstPass=a=>{let t=a.start;for(const p of a.segments){if(p.stage==='In review')return t;t+=p.duration}return t};
-import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime,checkpoint} from '../lib/simulation.mjs';
+import {getSnapshot,getAgent,getTeam,formatTime,specs,maxRunTime,checkpoint,LIMITS,nearLimit} from '../lib/simulation.mjs';
 
 test('team size scales with spec complexity and all specs start together',()=>{
   const s=getSnapshot(0);
@@ -121,4 +121,30 @@ test('every number adds up over a full run: agents to specs to the run, and the 
     area+=S.rate;
   }
   assert.equal(area,getSnapshot(maxRunTime).tokens);
+});
+
+test('steps, tool calls and attempts stay inside Navora\'s limits and only grow within an attempt',()=>{
+  for(const s of specs)for(const a of s.agents){
+    let prev={lap:1,steps:0,toolCalls:0};
+    for(let t=0;t<=maxRunTime;t+=0.5){
+      const g=getAgent(a,t);
+      assert.ok(g.lap<=LIMITS.maxAttempts);
+      assert.ok(g.steps<=LIMITS.maxSteps&&g.toolCalls<=LIMITS.maxToolCalls);
+      assert.ok(g.toolCalls>=g.steps);
+      if(g.lap===prev.lap){assert.ok(g.steps>=prev.steps);assert.ok(g.toolCalls>=prev.toolCalls)}
+      prev=g;
+    }
+  }
+});
+
+test('the near-limit warning only marks agents at work, and only past 80% of a limit or on the last attempt',()=>{
+  let seen=0;
+  for(const s of specs)for(const a of s.agents)for(let t=0;t<=maxRunTime;t+=0.5){
+    const g=getAgent(a,t),near=nearLimit(g);
+    if(near){seen++;assert.ok(g.rate>0)}
+    if(near==='steps')assert.ok(g.steps>=8);
+    if(near==='toolCalls')assert.ok(g.toolCalls>=24);
+    if(g.rate>0&&(g.steps>=8||g.toolCalls>=24))assert.ok(near);
+  }
+  assert.ok(seen>0,'the demo run shows the warning at least once');
 });

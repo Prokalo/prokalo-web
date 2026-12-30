@@ -175,11 +175,12 @@
 /* Telemetry strip for the selected agent */
 .gp-telemetry-title{margin:4px 0 0;font:500 12px ui-monospace,monospace;letter-spacing:.06em;color:var(--ivory)}
 .gp-telemetry-title span{color:var(--teal);letter-spacing:.16em;margin-right:8px}
-.gp-telemetry{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-.gp-sector{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-left:1px solid var(--line);min-width:0}
+.gp-telemetry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.gp-sector{display:flex;flex-direction:column;gap:2px;padding:9px 14px;border-left:1px solid var(--line);min-width:0}
 .gp-sector:first-child{border-left:0}
+.gp-sector:nth-child(4n+1){border-left:0}.gp-sector:nth-child(n+5){border-top:1px solid var(--line)}
 .gp-sector span{font:600 10px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.gp-sector strong{font:500 20px/1.2 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
+.gp-sector strong{font:500 19px/1.15 ui-monospace,monospace;letter-spacing:-.03em;white-space:nowrap}
 .gp-sector small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-sector.flagged strong,.gp-sector.flagged small{color:var(--race-amber)}
 .gp-sector.spec{background:color-mix(in srgb,var(--teal),transparent 94%);border-right:1px solid color-mix(in srgb,var(--teal),transparent 60%)}
@@ -187,7 +188,7 @@
 .gp-sector.spec strong{color:var(--teal)}
 .gp-sector.spec.ready{background:color-mix(in srgb,var(--teal),transparent 84%)}
 [data-theme="light"] .gp-sector.spec strong{color:#007A65}
-@media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(3,minmax(0,1fr))}.gp-sector:nth-child(4){border-left:0}.gp-sector:nth-child(n+4){border-top:1px solid var(--line)}}
+@media(max-width:800px){.gp-telemetry{grid-template-columns:repeat(2,minmax(0,1fr))}.gp-sector{border-left:1px solid var(--line)}.gp-sector:nth-child(2n+1){border-left:0}.gp-sector:nth-child(n+3){border-top:1px solid var(--line)}}
 
 /* Timing tower: one block per stage, in the same order as the sectors on the track. */
 .gp-tower{display:flex;flex-direction:column;gap:10px}
@@ -249,7 +250,7 @@
 .gp-flow-pill b{color:var(--ivory);font-weight:600;letter-spacing:0;min-width:3ch;text-align:right}
 .gp-flow-pill i{width:8px;height:2px;border-radius:1px}
 .gp-flow-pill.tok i{background:var(--emerald)}.gp-flow-pill.ag i{background:var(--teal)}
-.gp-flow-plot{position:relative;height:237px;touch-action:pan-y}
+.gp-flow-plot{position:relative;height:232px;touch-action:pan-y}
 @media(max-width:800px){.gp-flow-plot{height:220px}}
 .gp-flow-plot svg{display:block;width:100%;height:100%}
 .gp-flow-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}

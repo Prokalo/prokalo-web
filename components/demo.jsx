@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
+import {getSnapshot,getTeam,getAgent,formatTime,maxRunTime,specs,LIMITS,nearLimit,checkpoint as checkpointPlan} from '../lib/simulation.mjs';
 import FlowTelemetry from './flow-telemetry.jsx';
 import SignalBand from './signal-band.jsx';
 import Circuit,{STAGES,stageOf,flagged,initials} from './circuit.jsx';
@@ -19,7 +19,15 @@ function stageGroups(agents){
     return {s,cars,best,done:cars.filter(a=>a.stage==='Finished').length,tokens:cars.reduce((n,a)=>n+a.tokens,0)};
   }).filter(g=>g.cars.length);
 }
+// In the tower, an agent near a limit says which one, so the amber explains itself.
 function statusOf(a){
+  const near=nearLimit(a);
+  if(near==='steps')return a.steps+' of '+LIMITS.maxSteps+' steps used';
+  if(near==='toolCalls')return a.toolCalls+' of '+LIMITS.maxToolCalls+' tool calls used';
+  if(near==='attempts')return 'Last attempt';
+  return stageStatus(a);
+}
+function stageStatus(a){
   if(a.stage==='Reworking')return 'Sent back from review';
   if(a.stage==='In review')return 'Handed off to review';
   if(a.stage==='Sent back')return 'Waiting on rework';
@@ -46,16 +54,20 @@ function specSector(team){
 // Telemetry: the spec's current sector, then the selected agent's lap, speed and time on track.
 function Telemetry({agent,spec,team}){
   const [sectorName,sectorNote]=specSector(team);
+  const near=nearLimit(agent);
+  // Top row: where the agent is. Bottom row: what it has used, against Navora's limits.
   const cells=[
     ['Sector',sectorName,sectorNote],
-    ['Lap',agent.lap,agent.lap>1?'Second pass after review':'First pass'],
-    ['Lap progress',agent.lapProgress+'%',statusOf(agent)],
-    ['Speed',agent.rate,'tokens per second'],
+    ['Attempt',agent.lap+' of '+LIMITS.maxAttempts,agent.lap>1?'Retry '+(agent.lap-1)+' of '+(LIMITS.maxAttempts-1)+', after review':'First try'],
+    ['Lap progress',agent.lapProgress+'%',stageStatus(agent)],
     ['On track',formatTime(agent.elapsed),'time since dispatch'],
+    ['Steps',agent.steps+' / '+LIMITS.maxSteps,'model steps this attempt'],
+    ['Tool calls',agent.toolCalls+' / '+LIMITS.maxToolCalls,'this attempt'],
+    ['Speed',agent.rate,'tokens per second'],
     ['Tokens',fmt(agent.tokens),'simulated'],
   ];
   return <div className="gp-telemetry" aria-label={agent.role+' telemetry'}>
-    {cells.map(([k,v,note])=><div key={k} className={'gp-sector'+(k==='Lap progress'&&flagged(agent)?' flagged':'')+(k==='Sector'?' spec'+(team.stage==='Approval'?' ready':''):'')}><span>{k}</span><strong>{v}</strong><small>{note}</small></div>)}
+    {cells.map(([k,v,note])=><div key={k} className={'gp-sector'+((k==='Lap progress'&&(agent.stage==='Reworking'||agent.stage==='Stalled'))||(k==='Steps'&&near==='steps')||(k==='Tool calls'&&near==='toolCalls')||(k==='Attempt'&&near==='attempts')?' flagged':'')+(k==='Sector'?' spec'+(team.stage==='Approval'?' ready':''):'')}><span>{k}</span><strong>{v}</strong><small>{note}</small></div>)}
   </div>;
 }
 
@@ -134,7 +146,7 @@ export default function Demo(){
           <div className="gp-circuit-wrap"><Circuit plans={specs.find(s=>s.id===team.id).agents} elapsed={elapsed} running={running&&checkpoint!=='pending'} speed={speed} selected={selectedAgent} onSelect={setSelectedAgent} gate={team.stage}/>
             <ul className="gp-legend" aria-label="How to read the circuit">
               <li><i className="gp-dot active" aria-hidden="true"/>Sector with work in progress</li>
-              <li><i className="gp-dot flagged" aria-hidden="true"/>Blocked, or sent back from review</li>
+              <li><i className="gp-dot flagged" aria-hidden="true"/>Blocked, sent back, or near a limit</li>
               <li><i className="gp-dot fastest" aria-hidden="true"/>Fastest in its stage</li>
             </ul>
           </div>

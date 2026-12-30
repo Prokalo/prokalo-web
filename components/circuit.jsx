@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {getAgent,maxRunTime} from '../lib/simulation.mjs';
+import {getAgent,maxRunTime,nearLimit} from '../lib/simulation.mjs';
 
 // The track is the outline of the Prokalo bolt mark, the same path as public/prokalo-mark.svg,
 // moved to sit in the left of the drawing. The lap starts halfway up the left edge, so every sector
@@ -21,7 +21,7 @@ export const MERGE={key:'merge',label:'Merge',from:.841,to:1,tag:[14,344]};
 export const stageOf=agent=>STAGES.find(s=>s.role===agent.id.split('-')[0])||STAGES[4];
 // Agents that have handed off their work, for now or for good, wait in the pit lane.
 export const inPit=agent=>['Finished','In review','Sent back'].includes(agent.stage);
-export const flagged=agent=>agent.stage==='Reworking'||agent.stage==='Stalled';
+export const flagged=agent=>agent.stage==='Reworking'||agent.stage==='Stalled'||nearLimit(agent)!==null;
 export const initials=agent=>agent.role.split(' ').map(w=>/\d/.test(w)?w:w[0]).join('').slice(0,2);
 
 // Pit lane below the circuit, where agents that have handed off their work park, grouped by stage.
